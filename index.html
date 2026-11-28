@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de Sumô Autônomo – IFTM Patrocínio</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2ee;--card:#fff;--tx:#18241d;--mut:#5a6b60;--ac:#1c7a45;--bd:#cfd8d1;--code:#0f1a13;--ct:#c8f0d4;--fl:#b9a27c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101712;--card:#18221b;--tx:#e4eee7;--mut:#94a99b;--ac:#43c97c;--bd:#2b3a30;--code:#09100b;--fl:#4a3f2e}}
+:root[data-theme="dark"]{--bg:#101712;--card:#18221b;--tx:#e4eee7;--mut:#94a99b;--ac:#43c97c;--bd:#2b3a30;--code:#09100b;--fl:#4a3f2e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{padding:2px 12px;border-left:6px solid var(--ac);margin:6px 12px}
+h1{margin:0;font:700 18px/1.2 Georgia,"Times New Roman",serif}
+header p{margin:0;color:var(--mut);font-size:12px}
+main{display:grid;grid-template-columns:auto minmax(260px,340px);justify-content:start;gap:12px;padding:0 12px 8px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:1fr}#rb{max-height:none!important}}
+canvas{width:min(calc(100vw - 390px),calc(100vh - 190px));width:min(calc(100vw - 390px),calc(100dvh - 190px));height:auto;aspect-ratio:1;border-radius:12px;border:1px solid var(--bd);display:block}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:600 14px inherit;cursor:pointer}
+button.s{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#sc{font-weight:700}#st{color:var(--mut)}
+#rb{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 90px);overflow:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.card h2{margin:0 0 4px;font:700 14px Georgia,serif}
+textarea{width:100%;height:84px;font:11px/1.3 ui-monospace,Consolas,monospace;background:var(--code);color:var(--ct);border:1px solid var(--bd);border-radius:8px;padding:8px;resize:vertical}
+.mon{height:84px;overflow:auto;margin:8px 0 0;padding:8px;background:var(--code);color:var(--ct);border-radius:8px;font:11px/1.3 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.f{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+footer{padding:4px 16px 18px;color:var(--mut);font-size:12px}
+#vt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);border-radius:12px;overflow:hidden;z-index:3;padding:12px}
+#vtc{position:relative;text-align:center;background:var(--card);border:3px solid var(--ac);border-radius:16px;padding:18px 22px;max-width:92%;box-shadow:0 8px 40px rgba(0,0,0,.45);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+#vtc .tr{font-size:64px;line-height:1}#vtc h2{margin:6px 0 2px;font:800 clamp(22px,4.2vw,38px)/1.1 Georgia,serif;color:var(--ac)}
+#vtc p{margin:4px 0 10px;color:var(--mut)}
+.cf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(130vh) rotate(720deg)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}#vtc{animation:none}}
+[hidden]{display:none!important}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px;z-index:5}
+#ovc{max-width:440px;width:100%}
+fieldset{border:0;padding:0;margin:0 0 8px}fieldset label{display:block;padding:2px 0}
+#ovm{color:var(--mut);font-size:13px;margin:4px 0 0}
+#cw{position:relative;width:max-content}
+#rz{position:absolute;right:2px;bottom:2px;width:24px;height:24px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--ac) 50%);border-bottom-right-radius:11px}
+@media (max-width:900px){canvas{width:min(calc(100vw - 24px),calc(100dvh - 190px))}}
+body.mx #rb,body.mx footer{display:none}
+body.mx main{grid-template-columns:1fr}
+body.mx #cw{margin:0 auto}
+body.mx canvas{width:min(calc(100vw - 24px),calc(100dvh - 130px))}
+</style>
+</head>
+<body>
+<header>
+<h1>Simulador de Sumô Autônomo</h1>
+<p>Projeto do robô: Prof. Altair Fábio Silvério Ribeiro, IFTM Campus Patrocínio, Técnico em Eletrônica.</p>
+</header>
+<div id="ov"><div class="card" id="ovc" role="dialog" aria-labelledby="ovt">
+<h2 id="ovt">Nova simulação</h2>
+<fieldset><label><input type="radio" name="md" value="partida" checked> Partida com dois robôs</label>
+<label><input type="radio" name="md" value="treino"> Treino individual (um robô)</label></fieldset>
+<label class="f">Código do Robô A (arquivo .ino) <input type="file" id="fa" accept=".ino"></label>
+<label class="f" id="lb">Código do Robô B (arquivo .ino) <input type="file" id="fb" accept=".ino"></label>
+<p style="font-size:13px;color:var(--mut);margin:6px 0">Os sensores IR do simulador são ideais: preto ≈ 900, branco ≈ 20, com transição gradual na borda. Funcionam com qualquer limite entre esses valores. No robô real, calibre cada sensor e use no código os limites medidos.</p>
+<p style="font-size:13px;color:var(--mut);margin:6px 0">Os motores também são ideais: o mesmo valor de PWM no motor direito e no esquerdo gera a mesma velocidade e o mesmo torque, então o robô anda reto com PWM iguais. No robô real, um motor costuma girar mais que o outro; meça isso e compense nos valores de PWM do código.</p>
+<div class="bar"><button id="ok" disabled>Começar</button><button id="ex" class="s">Usar código de exemplo</button></div>
+<p id="ovm"></p></div></div>
+<main>
+<section>
+<div id="cw"><canvas id="cv" width="640" height="640"></canvas><div id="vt" hidden><div id="vtc" role="alert"><div class="tr" id="vtt"></div><h2 id="vth"></h2><p id="vtp"></p><button id="vtx">Fechar</button></div></div><div id="rz" title="Arraste para redimensionar (duplo clique restaura)"></div></div>
+<div class="bar">
+<button id="go">Iniciar partida</button>
+<button id="pz" class="s">Pausar</button>
+<label><input type="checkbox" id="sl"> Câmera lenta</label>
+<button id="zr" class="s">Zerar</button><button id="mn" class="s">Trocar modo ou arquivos</button><button id="mx" class="s">Maximizar dojô</button>
+</div>
+<div id="sc"></div><div id="st"></div>
+</section>
+<section id="rb"></section>
+</main>
+<footer>Cole o código .ino de cada equipe (ou carregue o arquivo) e clique em “Iniciar partida”. Regras do Edital 2026: dojô de 154 cm, rounds de 60 s, até 3 rounds, vence quem fizer 2 pontos de Yuko; penalidade para robô que se move antes dos 3 s ou fica parado por mais de 10 s (duas penalidades dão Yuko ao adversário); o código fica travado durante a partida. O simulador aperta o botão do pino 13 e o código segue a própria contagem. É um modelo simplificado: serve para testar a lógica da estratégia, não para prever o resultado real. © Projeto do robô: Prof. Altair Fábio Silvério Ribeiro, IFTM Campus Patrocínio. Direitos autorais do projeto preservados.</footer>
+<script>
+const $=s=>document.querySelector(s),RIN=72,ROUT=77,DT=.002;
+const CFG={gR:1,vmax:60,dz:.18,W:13,ax:3,rad:10,ramp:.3,ir:[900,20]};
+const DEF=`#define SENSOR_IR_TRASEIRA A0
+#define SENSOR_IR_FRENTE_DIREITA A1
+#define SENSOR_IR_FRENTE_ESQUERDA A2
+#define PINO_TRIG 7
+#define PINO_ECHO 8
+#define MOTOR_DIREITA_ENTRADA_B 5
+#define MOTOR_DIREITA_ENTRADA_A 6
+#define MOTOR_ESQUERDA_ENTRADA_B 10
+#define MOTOR_ESQUERDA_ENTRADA_A 11
+#define BOTAO_LIGAR 13
+#define LIMITE_BRANCO_PRETO_TRASEIRA 63
+#define LIMITE_BRANCO_PRETO_FRENTE_DIREITA 484
+#define LIMITE_BRANCO_PRETO_FRENTE_ESQUERDA 494
+#define DISTANCIA_MAXIMA_DETECCAO 50
+#define TEMPO_LIMITE_ECHO_US 25000UL
+#define VEL_NORMAL_MOTOR_DIREITA 90
+#define VEL_NORMAL_MOTOR_ESQUERDA 70
+#define VEL_ATACAR_MOTOR_DIREITA 210
+#define VEL_ATACAR_MOTOR_ESQUERDA 200
+#define VEL_RE_MOTOR_DIREITA 140
+#define VEL_RE_MOTOR_ESQUERDA 120
+#define VEL_GIRO_MOTOR_DIREITA 140
+#define VEL_GIRO_MOTOR_ESQUERDA 120
+int BOTAO_NIVEL_PRESSIONADO;
+int BOTAO_NIVEL_SOLTO;
+int LeituraDistancia = 0;
+int LeituraIR_Traseira = 0;
+int LeituraIR_FrenteDir = 0;
+int LeituraIR_FrenteEsq = 0;
+int duracao = 0;
+int controleGiroinicial = 0;
+
+void setup()
+{
+  pinMode(PINO_TRIG, OUTPUT); pinMode(PINO_ECHO, INPUT); digitalWrite(PINO_TRIG, LOW);
+  pinMode(MOTOR_DIREITA_ENTRADA_A, OUTPUT); pinMode(MOTOR_DIREITA_ENTRADA_B, OUTPUT);
+  pinMode(MOTOR_ESQUERDA_ENTRADA_A, OUTPUT); pinMode(MOTOR_ESQUERDA_ENTRADA_B, OUTPUT);
+  pinMode(BOTAO_LIGAR, INPUT_PULLUP);
+  Serial.begin(9600);
+  delay(100);
+  BOTAO_NIVEL_SOLTO = digitalRead(BOTAO_LIGAR);
+  if (BOTAO_NIVEL_SOLTO == HIGH) { BOTAO_NIVEL_PRESSIONADO = LOW; }
+  else { BOTAO_NIVEL_PRESSIONADO = HIGH; }
+  parado();
+  Serial.println(F("Botao identificado. Pressione e solte para iniciar."));
+  bool botaoConfirmado = false;
+  while (!botaoConfirmado)
+  {
+    while (digitalRead(BOTAO_LIGAR) != BOTAO_NIVEL_PRESSIONADO) { delay(10); }
+    delay(50);
+    if (digitalRead(BOTAO_LIGAR) == BOTAO_NIVEL_PRESSIONADO) { botaoConfirmado = true; }
+  }
+  while (digitalRead(BOTAO_LIGAR) == BOTAO_NIVEL_PRESSIONADO) { delay(10); }
+  delay(50);
+  Serial.println(F("Partida acionada. Aguardando 3 segundos."));
+  delay(3000);
+  Serial.println(F("Contagem concluida."));
+}
+
+void loop()
+{
+  ler_sensores();
+  if (controleGiroinicial == 0)
+  {
+    giro_direita(); delay(150); parado(); controleGiroinicial = 1;
+  }
+  if (LeituraIR_FrenteDir <= LIMITE_BRANCO_PRETO_FRENTE_DIREITA ||
+      LeituraIR_FrenteEsq <= LIMITE_BRANCO_PRETO_FRENTE_ESQUERDA)
+  {
+    Serial.println(F("P1: branco na frente. Re."));
+    re(); delay(150); parado();
+  }
+  else if (LeituraIR_Traseira <= LIMITE_BRANCO_PRETO_TRASEIRA)
+  {
+    Serial.println(F("P1: branco atras. Frente."));
+    frente(); delay(150); parado();
+  }
+  else if (LeituraDistancia > 0 && LeituraDistancia < DISTANCIA_MAXIMA_DETECCAO)
+  {
+    Serial.println(F("P2: alvo detectado. Ataque."));
+    atacar(); delay(120); parado();
+  }
+  else
+  {
+    Serial.println(F("P3: busca."));
+    giro_direita(); delay(120); parado();
+  }
+}
+
+void motores(int da, int db, int ea, int eb)
+{
+  analogWrite(MOTOR_DIREITA_ENTRADA_A, da); analogWrite(MOTOR_DIREITA_ENTRADA_B, db);
+  analogWrite(MOTOR_ESQUERDA_ENTRADA_A, ea); analogWrite(MOTOR_ESQUERDA_ENTRADA_B, eb);
+}
+void parado() { motores(0, 0, 0, 0); }
+void frente() { motores(VEL_NORMAL_MOTOR_DIREITA, 0, VEL_NORMAL_MOTOR_ESQUERDA, 0); }
+void atacar() { motores(VEL_ATACAR_MOTOR_DIREITA, 0, VEL_ATACAR_MOTOR_ESQUERDA, 0); }
+void re() { motores(0, VEL_RE_MOTOR_DIREITA, 0, VEL_RE_MOTOR_ESQUERDA); }
+void giro_direita() { motores(0, VEL_GIRO_MOTOR_DIREITA, VEL_GIRO_MOTOR_ESQUERDA, 0); }
+
+void ler_sensores()
+{
+  digitalWrite(PINO_TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(PINO_TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(PINO_TRIG, LOW);
+  duracao = pulseIn(PINO_ECHO, HIGH, TEMPO_LIMITE_ECHO_US);
+  if (duracao == 0) { LeituraDistancia = 0; }
+  else { LeituraDistancia = duracao * 0.01715; }
+  LeituraIR_Traseira = analogRead(SENSOR_IR_TRASEIRA);
+  LeituraIR_FrenteDir = analogRead(SENSOR_IR_FRENTE_DIREITA);
+  LeituraIR_FrenteEsq = analogRead(SENSOR_IR_FRENTE_ESQUERDA);
+  Serial.print(F("Dist: "));
+  if (LeituraDistancia == 0) { Serial.print(F("sem eco")); }
+  else { Serial.print(LeituraDistancia); Serial.print(F(" cm")); }
+  Serial.print(F(" | FD: ")); Serial.print(LeituraIR_FrenteDir);
+  Serial.print(F(" | FE: ")); Serial.print(LeituraIR_FrenteEsq);
+  Serial.print(F(" | T: ")); Serial.println(LeituraIR_Traseira);
+}
+`;
+let T=0,ph='idle',paused=false,yk=[0,0],pen=[0,0],rd=1,tint=0,msg='',fr=0;
+const R=[0,1].map(i=>({i,nome:'AB'[i],cor:['#4a90d9','#e8a33d'][i],log:[]}));
+R.forEach(r=>{
+ const d=document.createElement('div');d.className='card';
+ d.innerHTML=`<h2 style="color:${r.cor}">Robô ${r.nome}</h2><textarea spellcheck="false" aria-label="Código do robô ${r.nome}"></textarea><label class="f">Carregar arquivo .ino <input type="file" accept=".ino,.txt,.cpp"></label><pre class="mon" aria-live="off"></pre>`;
+ $('#rb').append(d);r.card=d;r.ta=d.querySelector('textarea');r.mon=d.querySelector('pre');
+ r.def=r.i?DEF.replace('ATACAR_MOTOR_DIREITA 210','ATACAR_MOTOR_DIREITA 255').replace('ATACAR_MOTOR_ESQUERDA 200','ATACAR_MOTOR_ESQUERDA 255'):DEF;
+ d.querySelector('input').onchange=e=>{const f=e.target.files[0];f&&f.text().then(t=>r.ta.value=t)};
+});
+
+/* Arduino C++ -> JavaScript (geradores: delay/pulseIn cedem o tempo ao simulador) */
+const TY='(?:int|long|byte|bool|boolean|float|double|char|uint8_t|uint16_t|uint32_t)';
+function tr(src){
+ let s=src.replace(/\r/g,'').replace(/("(?:\\.|[^"\\\n])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,(m,q)=>q||' ');
+ s=s.replace(/^[ \t]*#define[ \t]+(\w+)[ \t]+(.+)$/gm,'const $1 = $2;').replace(/^[ \t]*#.*$/gm,'');
+ s=s.replace(/^\s*(?:void|int|bool|long|float)\s+\w+\s*\([^)]*\)\s*;/gm,'');
+ const fn=[...s.matchAll(/\b(?:void|int|bool|long|float)\s+(\w+)\s*\([^)]*\)\s*(?=\{)/g)].map(m=>m[1]);
+ const ints=[...s.matchAll(/\b(?:int|long|byte)\s+(\w+)/g)].map(m=>m[1]).filter(n=>!fn.includes(n));
+ s=s.replace(/\b(?:void|int|bool|long|float)\s+(\w+)\s*\(([^)]*)\)(?=\s*\{)/g,(m,n,p)=>'function* '+n+'('+p.replace(/\b(?:unsigned\s+)?(?:int|long|bool|float|byte|char)\s+/g,'')+')');
+ s=s.replace(new RegExp('\\bconst\\s+(?:unsigned\\s+)?'+TY+'\\s+','g'),'const ')
+    .replace(new RegExp('\\b(?:unsigned\\s+)?'+TY+'\\s+(?=\\w)','g'),'let ')
+    .replace(/\blet\s+(\w+)\s*;/g,'let $1=0;');
+ if(ints.length)s=s.replace(new RegExp('\\b('+ints.join('|')+')\\s*=(?!=)\\s*([^;]*);','g'),'$1 = Math.trunc($2);');
+ s=s.replace(/\bF\(/g,'(').replace(/\b(\d+)(?:UL|ul|LU|L|U|l|u)\b/g,'$1');
+ s=s.replace(new RegExp('(?<!\\* )\\b('+['delay','delayMicroseconds','pulseIn',...fn].join('|')+')\\s*\\(','g'),'yield* $1(');
+ let o='',i=0,m,re=/\bwhile\s*\(/g;
+ while((m=re.exec(s))){let j=re.lastIndex,d=1;
+  while(d&&j<s.length){const c=s[j++];if(c=='(')d++;else if(c==')')d--}
+  let k=j;while(/\s/.test(s[k]))k++;
+  if(s[k]=='{'){o+=s.slice(i,k+1)+'yield* tick();';i=k+1;re.lastIndex=i}}
+ return o+s.slice(i);
+}
+
+/* Geometria, sensores e física */
+const SN=[[-5.5,0],[15.5,5],[15.5,-5]];
+const pt=(r,f,s)=>[r.x+Math.cos(r.th)*f-Math.sin(r.th)*s,r.y+Math.sin(r.th)*f+Math.cos(r.th)*s];
+const wh=p=>{const q=Math.hypot(p[0],p[1]);return q>RIN&&q<=ROUT};
+const cen=r=>[r.x+Math.cos(r.th)*CFG.ax,r.y+Math.sin(r.th)*CFG.ax];
+function sens(r,i){if(!SN[i])return 0;const[f,s]=SN[i],[b,w]=CFG.ir;let n=0;for(const[a,c]of[[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]])n+=wh(pt(r,f+a,s+c))?1:0;const v=b+(w-b)*n/5+(Math.random()-.5)*24;return Math.max(0,Math.min(1023,Math.round(v)))}
+function ping(r){const o=R[1-r.i],f=Math.cos(r.th),s=Math.sin(r.th),ox=r.x+f*11,oy=r.y+s*11,[cx,cy]=cen(o),dx=cx-ox,dy=cy-oy,d=Math.hypot(dx,dy);
+ if(!d||Math.abs(Math.atan2(f*dy-s*dx,f*dx+s*dy))>.2+Math.asin(Math.min(1,CFG.rad/d)))return 0;
+ const dist=d-CFG.rad;return dist>400?0:Math.round(Math.max(2,dist)*58.2)}
+const fmt=x=>x===true?1:x===false?0:typeof x=='number'&&!Number.isInteger(x)?x.toFixed(2):String(x);
+function mkK(r){return{HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,A0:14,A1:15,A2:16,A3:17,A4:18,A5:19,
+ pinMode(){},
+ digitalRead(p){return p==13?(r.btn?0:1):(r.P[p]>127?1:0)},
+ digitalWrite(p,v){if(p==7){if(v){r.hi=1;r.tr=r.t}else{if(r.hi&&r.t-r.tr>=5)r.echo=ping(r);r.hi=0}}r.P[p]=v?255:0},
+ analogWrite(p,v){r.P[p]=Math.max(0,Math.min(255,v|0))},
+ analogRead(p){return sens(r,p>=14?p-14:p)},
+ *pulseIn(p,lv,to=1e9){const e=r.echo;r.echo=0;if(e&&e+450<=to){yield 450+e;return e}yield Math.min(to,1e6);return 0},
+ *delay(ms){yield ms*1000},*delayMicroseconds(u){yield u},*tick(){yield 6},
+ millis:()=>Math.floor(r.t/1000),micros:()=>r.t|0,
+ Serial:{begin(){},print(x){r.buf+=fmt(x)},println(x=''){r.log.push(r.buf+fmt(x));r.buf='';if(r.log.length>80)r.log.shift()}},
+ abs:Math.abs,min:Math.min,max:Math.max,constrain:(x,a,b)=>Math.min(b,Math.max(a,x)),
+ map:(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a)+c),
+ random:(a,b)=>b===undefined?Math.floor(Math.random()*a):a+Math.floor(Math.random()*(b-a))}}
+function pre(r){
+ Object.assign(r,{x:r.i?22:-22,y:r.i?-5:5,th:r.i?Math.PI/2:-Math.PI/2,lm:0,ref:null,ra:0,vL:0,vR:0,u:0,P:Array(20).fill(0),btn:0,t:0,tr:0,hi:0,echo:0,buf:'',log:[],out:false,gen:null});
+ r.cal=['TRASEIRA','FRENTE_DIREITA','FRENTE_ESQUERDA'].map(n=>+((r.ta.value.match(new RegExp('LIMITE_BRANCO_PRETO_'+n+'[ ]+([0-9]+)'))||[])[1]||0));
+ r.cal.forEach((L,i)=>{if(L&&(L<=CFG.ir[1]||L>=CFG.ir[0]))r.log.push('AVISO: limite '+L+' do sensor '+['traseiro','frontal direito','frontal esquerdo'][i]+' fora da faixa simulada ('+CFG.ir[1]+' a '+CFG.ir[0]+').')});
+ try{const K=mkK(r),js=tr(r.ta.value);
+  const[s,l]=new Function('K',`const{${Object.keys(K).join()}}=K;${js}\nreturn[typeof setup=='function'?setup:0,typeof loop=='function'?loop:0]`)(K);
+  if(!s||!l)throw Error('faltam setup() e/ou loop()');
+  r.gen=(function*(){yield*s();for(;;){yield*l();yield 20}})();
+ }catch(e){r.log.push('ERRO: '+e.message)}
+}
+const duty=(r,a,b)=>{const A=r.P[a]/255,B=r.P[b]/255;return A&&B?0:A-B};
+const tg=d=>{const m=Math.abs(d);return m<CFG.dz?0:Math.sign(d)*CFG.vmax*(m-CFG.dz)/(1-CFG.dz)};
+function phys(r){const uL=tg(duty(r,11,10)),uR=CFG.gR*tg(duty(r,6,5)),k=Math.min(1,DT*30);
+ r.vL+=(uL-r.vL)*k;r.vR+=(uR-r.vR)*k;r.u=(uL+uR)/2;
+ const v=(r.vL+r.vR)/2;r.x+=Math.cos(r.th)*v*DT;r.y+=Math.sin(r.th)*v*DT;r.th+=(r.vL-r.vR)/CFG.W*DT}
+function coll(a,b){const[ax,ay]=cen(a),[bx,by]=cen(b),dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),o=2*CFG.rad-d;if(o<=0||!d)return;
+ const nx=dx/d,ny=dy/d,ca=Math.cos(a.th)*nx+Math.sin(a.th)*ny,cb=-(Math.cos(b.th)*nx+Math.sin(b.th)*ny);
+ const ra=cb>.8&&b.u>5?CFG.ramp:0,rb=ca>.8&&a.u>5?CFG.ramp:0;
+ const sa=(.12+Math.max(0,a.u*ca)/CFG.vmax)*(1-ra),sb=(.12+Math.max(0,b.u*cb)/CFG.vmax)*(1-rb),t=sa+sb;
+ a.x-=nx*o*sb/t;a.y-=ny*o*sb/t;b.x+=nx*o*sa/t;b.y+=ny*o*sa/t}
+function sim(){T+=DT;const b=(T>.35&&T<.6)?1:0;
+ for(const r of AC){r.btn=b;
+  if(r.gen){try{let n=0;while(r.t<=T*1e6&&n++<400){const y=r.gen.next();if(y.done){r.gen=null;break}r.t+=Math.max(1,+y.value||0)}}
+   catch(e){r.gen=null;r.log.push('ERRO: '+e.message)}}
+  phys(r);
+  const mv=tg(duty(r,11,10))||tg(duty(r,6,5)),c=cen(r);
+  if(mode=='partida'&&T<3.35&&mv)return fim(-1,'Robô '+r.nome+' se moveu antes dos 3 s: penalidade e novo round.',true,r.i);
+  if(!r.ref||Math.hypot(c[0]-r.ref[0],c[1]-r.ref[1])>1.5||Math.abs(r.th-r.ra)>.3){r.ref=c;r.ra=r.th;r.lm=T}}
+ if(mode=='partida'&&(T-R[0].lm>10||T-R[1].lm>10)){const a=T-R[0].lm>10,b2=T-R[1].lm>10;
+  return a&&b2?fim(-1,'Sem evolução dos dois robôs: round empatado.',false,-1):fim(-1,'Robô '+R[a?0:1].nome+' parado por mais de 10 s: penalidade e novo round.',true,a?0:1)}
+ if(mode=='treino'){R[0].out=fora(R[0]);if(R[0].out)fim(-1,'O robô tocou fora da faixa branca: treino encerrado.',true,-1);return}
+ coll(R[0],R[1]);
+ const o=R.map(fora);R.forEach((r,i)=>r.out=o[i]);
+ if(pend&&T>=pend.t){const a=pend.a;pend=null;return fim(...a)}
+ if(!pend&&(o[0]||o[1])){const w=o[0]&&o[1]?-1:o[0]?1:0;o.forEach((x,i)=>{if(x){R[i].gen=null;R[i].P.fill(0)}});return pend={t:T+1,a:[w,w<0?'Os dois saíram: round empatado.':'Yuko para o Robô '+R[w].nome+'.',false,-1]};return fim(w,w<0?'Os dois saíram: round empatado.':'Yuko para o Robô '+R[w].nome+'.',false,-1)}
+ if(!pend&&T>=60)fim(-1,'Fim dos 60 s: round empatado.',false,-1)}
+const fora=r=>[[-6,-7.5],[-6,7.5],[16,-7.5],[16,7.5]].some(([f,s])=>Math.hypot(...pt(r,f,s))>ROUT);
+function fim(w,txt,rep,pn){if(mode=='treino'){ph='match';msg=txt;return}ph='fim';msg=txt;
+ if(pn>=0&&++pen[pn]%2==0){yk[1-pn]++;msg+=' Segunda penalidade: Yuko para o Robô '+R[1-pn].nome+'.'}
+ if(w>=0)yk[w]++;if(!rep)rd++;
+ if(yk[0]>=2||yk[1]>=2||rd>3){ph='match';R.forEach(r=>r.ta.readOnly=false);
+  msg+=yk[0]==yk[1]?' Partida empatada: decisão dos juízes (item 2.10).':' Vencedor da partida: Robô '+R[yk[0]>yk[1]?0:1].nome+'.';vit()}else tint=5}
+function novo(){pend=null;T=0;ph='run';paused=false;AC=mode=='treino'?[R[0]]:R;AC.forEach(r=>{pre(r);r.ta.readOnly=mode!='treino'});if(mode=='treino')R[1].x=1e4}
+
+let vc=1;
+function vit(){vc=0;const a=yk[0],b=yk[1],e=a==b,w=a>b?0:1,c=e?'#e8a33d':R[w].cor;
+ $('#vtt').textContent=e?'🤝':'🏆';
+ $('#vth').textContent=e?'Empate!':'Robô '+R[w].nome+' venceu!';$('#vth').style.color=c;
+ $('#vtp').textContent='Placar final (Yuko): Robô A '+a+' × '+b+' Robô B'+(e?' — decisão dos juízes (item 2.10).':'');
+ $('#vtc').style.borderColor=c;
+ const cols=['#e33','#4a90d9','#e8a33d','#2fb36a','#c24bd6','#f5d21f'];
+ [...document.querySelectorAll('.cf')].forEach(x=>x.remove());
+ for(let i=0;i<46;i++){const d=document.createElement('i');d.className='cf';d.style.cssText='left:'+Math.random()*100+'%;background:'+(e?cols[1+i%2]:cols[i%cols.length])+';animation-duration:'+(2.2+Math.random()*2.5)+'s;animation-delay:'+(-Math.random()*4)+'s';$('#vt').append(d)}}
+$('#vtx').onclick=()=>{vc=1};
+function draw(){const c=$('#cv').getContext('2d'),h=320;c.setTransform(640/168,0,0,640/168,h,h);
+ c.fillStyle=getComputedStyle(document.body).getPropertyValue('--fl');c.fillRect(-90,-90,180,180);
+ c.fillStyle='#f2f2f2';c.beginPath();c.arc(0,0,ROUT,0,7);c.fill();
+ c.fillStyle='#111';c.beginPath();c.arc(0,0,RIN,0,7);c.fill();
+ c.fillStyle='#8a3b1c';c.fillRect(-11,-10,2,20);c.fillRect(9,-10,2,20);
+ for(const r of AC){c.save();c.translate(r.x,r.y);c.rotate(r.th);c.globalAlpha=r.out?.45:1;
+  c.fillStyle='#262626';c.fillRect(-3.3,-9,6.6,3.5);c.fillRect(-3.3,5.5,6.6,3.5);
+  c.fillStyle=r.cor;c.strokeStyle='#000';c.lineWidth=.4;c.fillRect(-6,-7.5,18,15);c.strokeRect(-6,-7.5,18,15);
+  c.fillStyle='#d8b88a';c.beginPath();c.moveTo(12,-7.5);c.lineTo(16,-6.5);c.lineTo(16,6.5);c.lineTo(12,7.5);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#cfd4d8';for(const y of[-3,3]){c.beginPath();c.arc(10.5,y,1.6,0,7);c.fill();c.stroke()}
+  c.strokeStyle='#e33';SN.forEach(([f,s])=>{c.fillStyle=wh(pt(r,f,s))?'#fff':'#000';c.beginPath();c.arc(f,s,1.1,0,7);c.fill();c.stroke()});
+  c.restore();const[cx,cy]=cen(r);c.fillStyle='#000';c.font='bold 7px sans-serif';c.textAlign='center';c.fillText(r.nome,cx,cy+2.5)}}
+function frame(){if(ph=='fim'&&(tint-=1/60)<=0)novo();if(ph=='run'&&!paused){const n=Math.round(1/60*($('#sl').checked?.25:1)/DT);for(let i=0;i<n&&ph=='run';i++)sim()}
+ draw();$('#vt').hidden=!(ph=='match'&&mode=='partida'&&!vc);
+ if(fr++%6==0){R.forEach(r=>{r.mon.textContent=r.log.slice(-25).join('\n');r.mon.scrollTop=r.mon.scrollHeight});
+  $('#sc').textContent=mode=='treino'?'Modo treino: Robô A':`Yuko: Robô A ${yk[0]} × ${yk[1]} Robô B · Round ${Math.min(rd,3)}/3 · Penalidades ${pen[0]} e ${pen[1]}`;
+  $('#st').textContent=ph=='run'?(mode=='treino'?`Treino: ${T.toFixed(1)} s`:`Round ${rd}: ${T.toFixed(1)} s de 60 s`):ph=='fim'?msg+' Próximo round em instantes (intervalo abreviado).':ph=='match'?msg:'Pronto para iniciar.'}
+ requestAnimationFrame(frame)}
+$('#go').onclick=()=>{vc=1;yk=[0,0];pen=[0,0];rd=1;novo()};
+$('#pz').onclick=()=>{paused=!paused;$('#pz').textContent=paused?'Continuar':'Pausar'};
+$('#zr').onclick=()=>{yk=[0,0];pen=[0,0];rd=1;ph='idle';R.forEach(r=>r.ta.readOnly=false)};
+let mode='partida',AC=R,ld=[0,0],pend=null;
+const md=()=>$('input[name=md]:checked').value;
+function chk(){$('#lb').hidden=md()=='treino';$('#ok').disabled=!(ld[0]&&(md()=='treino'||ld[1]))}
+document.querySelectorAll('input[name=md]').forEach(e=>e.onchange=chk);
+[['#fa',0],['#fb',1]].forEach(([s,i])=>$(s).onchange=e=>{const f=e.target.files[0];if(!f)return;
+ if(!/\.ino$/i.test(f.name)){$('#ovm').textContent='Selecione um arquivo com extensão .ino.';e.target.value='';ld[i]=0;chk();return}
+ f.text().then(t=>{R[i].ta.value=t;ld[i]=1;$('#ovm').textContent='';chk()})});
+$('#ex').onclick=()=>{R.forEach(r=>r.ta.value=r.def);ld=[1,1];chk();$('#ovm').textContent='Código de exemplo carregado.'};
+$('#ok').onclick=()=>{mode=md();AC=mode=='treino'?[R[0]]:R;R[1].card.hidden=mode=='treino';$('#ov').hidden=true;
+ $('#go').textContent=mode=='treino'?'Iniciar treino':'Iniciar partida';yk=[0,0];pen=[0,0];rd=1;ph='idle';R.forEach(r=>{pre(r);r.ta.readOnly=false});if(mode=='treino')R[1].x=1e4};
+$('#mn').onclick=()=>{ph='idle';$('#ov').hidden=false};
+const cvEl=$('#cv');
+$('#rz').onpointerdown=e=>{e.preventDefault();const w0=cvEl.getBoundingClientRect().width,x0=e.clientX,y0=e.clientY,el=e.target;el.setPointerCapture(e.pointerId);
+ el.onpointermove=m=>{cvEl.style.width=Math.max(240,Math.min(w0+Math.max(m.clientX-x0,m.clientY-y0),innerWidth-24))+'px'};
+ el.onpointerup=()=>{el.onpointermove=el.onpointerup=null}};
+$('#rz').ondblclick=()=>{cvEl.style.width=''};
+$('#mx').onclick=()=>{cvEl.style.width='';const m=document.body.classList.toggle('mx');$('#mx').textContent=m?'Restaurar':'Maximizar dojô'};
+$('#zr').onclick=()=>{yk=[0,0];pen=[0,0];rd=1;ph='idle';R.forEach(r=>{pre(r);r.ta.readOnly=false});if(mode=='treino')R[1].x=1e4};
+R.forEach(pre);frame();
+</script>
+</body>
+</html>
