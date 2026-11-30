@@ -138,6 +138,31 @@ body.comp #tabs,body.comp #rb>.card:not(#dg){display:none!important}
 :root:not([data-theme="light"]) #vtc h2{font-family:Orbitron,"Arial Black",sans-serif;text-shadow:0 0 18px currentColor}
 :root:not([data-theme="light"]) #infc,:root:not([data-theme="light"]) #tutc,:root:not([data-theme="light"]) #ovc{box-shadow:0 0 40px rgba(24,224,180,.25),0 10px 50px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){:root:not([data-theme="light"]) #tmr.hot{animation:none}}
+
+/* ===== Layout: dojô centralizado e placar em uma linha acima ===== */
+main{grid-template-columns:minmax(0,1fr) minmax(260px,340px);justify-content:stretch}
+main>section:first-child{text-align:center}main>section:first-child .bar{justify-content:center}
+#row{flex-direction:column-reverse;align-items:center;gap:8px;margin:0 auto;width:max-content;max-width:100%}
+#cw{margin:0 auto}
+canvas{width:min(calc(100vw - 400px),calc(100dvh - 215px))}
+body.comp main{grid-template-columns:1fr}body.comp:not(.fs):not(.mx) canvas{width:min(calc(100vw - 40px),calc(100dvh - 215px))}
+#sb{width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:5px 16px}
+#sb .mid{order:0;flex:1;display:flex;align-items:center;justify-content:center;gap:12px;padding:0;border:0}
+#sb #ta{order:-1}#sb #tb{order:1}
+#sb .tm{flex-direction:row;gap:10px}
+#sb .tm b{font-size:.72em}
+#sb .trk{width:110px;margin:0}
+#rdn{font-size:.6em}
+#tmr{font-size:1.25em}
+:root:not([data-theme="light"]) #ta::after{display:none}
+:root:not([data-theme="light"]) #tmr{font-size:1.25em}
+:root:not([data-theme="light"]) #rdn{font-size:.58em}
+:root:not([data-theme="light"]) #sb .tm b{font-size:.72em}
+body.fs canvas{width:min(calc(100vw - 24px),calc(100dvh - 130px))}
+body.fs #sb{width:100%}
+body.mx canvas{width:min(calc(100vw - 40px),calc(100dvh - 250px))}
+@media (max-width:900px){main{grid-template-columns:1fr}canvas{width:min(calc(100vw - 24px),calc(100dvh - 230px))}#sb{padding:4px 10px}}
+@media (max-width:700px){#sb .tm{flex-direction:column;gap:2px}#sb .mid{flex-direction:column;gap:0}#sb .trk{width:90px}}
 [hidden]{display:none!important}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px;z-index:5}
 #ovc{max-width:440px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto}
