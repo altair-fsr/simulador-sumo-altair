@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulador de Sumô Autônomo – IFTM Patrocínio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 58 12v22c0 14-12 24-26 28C18 58 6 48 6 34V12z' fill='%231c7a45'/%3E%3Ccircle cx='32' cy='31' r='16' fill='%23f4f4f1'/%3E%3Ccircle cx='32' cy='31' r='12.5' fill='%23111'/%3E%3C/svg%3E">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2ee;--card:#fff;--tx:#18241d;--mut:#5a6b60;--ac:#1c7a45;--bd:#cfd8d1;--code:#0f1a13;--ct:#c8f0d4;--fl:#b9a27c}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -16,7 +17,7 @@ h1{margin:0;font:700 18px/1.2 Georgia,"Times New Roman",serif}
 header p{margin:0;color:var(--mut);font-size:12px}
 main{display:grid;grid-template-columns:auto minmax(260px,340px);justify-content:start;gap:12px;padding:0 12px 8px;align-items:start}
 @media (max-width:900px){main{grid-template-columns:1fr}#rb{max-height:none!important}}
-canvas{width:min(calc(100vw - 390px),calc(100vh - 190px));width:min(calc(100vw - 390px),calc(100dvh - 190px));height:auto;aspect-ratio:1;border-radius:12px;border:1px solid var(--bd);display:block}
+canvas{width:min(calc(100vw - 520px),calc(100vh - 150px));width:min(calc(100vw - 520px),calc(100dvh - 150px));height:auto;aspect-ratio:1;border-radius:12px;border:1px solid var(--bd);display:block}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
 button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:600 14px inherit;cursor:pointer}
 button.s{background:transparent;color:var(--tx);border:1px solid var(--bd)}
@@ -25,7 +26,10 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-
 #rb{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 90px);overflow:auto}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
 .card h2{margin:0 0 4px;font:700 14px Georgia,serif}
-textarea{width:100%;height:84px;font:11px/1.3 ui-monospace,Consolas,monospace;background:var(--code);color:var(--ct);border:1px solid var(--bd);border-radius:8px;padding:8px;resize:vertical}
+textarea{flex:1;min-width:0;height:84px;font:11px/1.3 ui-monospace,Consolas,monospace;background:var(--code);color:var(--ct);border:1px solid var(--bd);border-radius:8px;padding:8px 8px 8px 44px;resize:vertical;white-space:pre;overflow:auto}
+.ce{position:relative;display:flex}
+.ln{position:absolute;left:0;top:0;bottom:0;width:38px;box-sizing:border-box;overflow:hidden;font:11px/1.3 ui-monospace,Consolas,monospace;background:var(--code);color:var(--mut);border:1px solid var(--bd);border-right:0;border-radius:8px 0 0 8px;padding:8px 6px 22px 4px;pointer-events:none;text-align:right;user-select:none;white-space:pre}
+.ln i{display:block;font-style:normal}.ln i.e{background:#d33;color:#fff;border-radius:3px}
 .mon{height:84px;overflow:auto;margin:8px 0 0;padding:8px;background:var(--code);color:var(--ct);border-radius:8px;font:11px/1.3 ui-monospace,Consolas,monospace;white-space:pre-wrap}
 .f{display:block;font-size:12px;color:var(--mut);margin-top:6px}
 footer{padding:4px 16px 18px;color:var(--mut);font-size:12px}
@@ -37,24 +41,123 @@ footer{padding:4px 16px 18px;color:var(--mut);font-size:12px}
 @keyframes fall{to{transform:translateY(130vh) rotate(720deg)}}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.cf{display:none}#vtc{animation:none}}
+
+header{display:flex;align-items:center;gap:10px}
+#logo{flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+button.s.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+select{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:4px 6px}
+#tabs{display:flex;gap:6px}
+#row{display:flex;gap:8px;align-items:flex-start}
+#sb{flex:none;width:118px;display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:0;padding:10px 8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;text-align:center}
+#sb .tm{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+#sb .tm b{font:800 .9em Georgia,serif;color:var(--c)}
+#sb .dots{display:flex;gap:5px}
+#sb .dt{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);opacity:.55}
+#sb .dt.on{background:var(--c);opacity:1;box-shadow:0 0 8px var(--c)}
+#ta{--c:#4a90d9}#tb{--c:#e8a33d}
+#sb .mid{order:-1;padding-bottom:10px;border-bottom:1px solid var(--bd)}#sb #ta{order:0}#sb #tb{order:1}
+#rdn{font-size:.68em;line-height:1.1;color:var(--mut);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#tmr{font:800 1.25em/1.05 Georgia,serif;font-variant-numeric:tabular-nums}
+.trk{height:4px;border-radius:2px;background:var(--bd);overflow:hidden;margin-top:1px}
+#tbar{display:block;height:100%;width:100%;background:var(--ac);transition:width .1s linear}
+#sc{font-size:.75em;color:var(--mut)}#st{font-size:.8em}
+body.pj{font-size:20px;--bd:#7a8a80}
+@media (max-width:700px){button{padding:9px 11px}#tmr{font-size:1.2em}header p{font-size:11px}h1{font-size:16px}}
+@media (prefers-reduced-motion:reduce){#tbar{transition:none}}
+
+#inf{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:30;display:flex;align-items:center;justify-content:center;padding:10px}
+#infc{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;max-width:940px;width:100%;max-height:95vh;overflow:auto;padding:0 20px 20px;box-shadow:0 10px 50px rgba(0,0,0,.5)}
+#infh{position:sticky;top:0;background:var(--card);padding:12px 0 8px;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:2}
+#infh h2{margin:0;font:800 1.15em Georgia,serif;flex:1;min-width:200px}
+#infn{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+#infn a{font-size:12px;padding:3px 9px;border:1px solid var(--bd);border-radius:99px;color:var(--tx);text-decoration:none}
+#infn a:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+#infc h3{margin:20px 0 6px;font:800 1.02em Georgia,serif;color:var(--ac)}
+#infc p,#infc li{font-size:13.5px;line-height:1.5}
+#infc ul{padding-left:20px;margin:4px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+.tbl th{text-align:left;background:rgba(127,127,127,.15)}
+.tbl th,.tbl td{padding:5px 7px;border-bottom:1px solid var(--bd);vertical-align:top}
+.tbw{overflow-x:auto}
+.nt{font-size:12.5px;padding:8px 10px;border-left:4px solid var(--ac);background:rgba(127,127,127,.1);border-radius:6px;margin:8px 0}
+.nt.w{border-left-color:#e8a33d}
+#infc code{font-size:12px;background:rgba(127,127,127,.18);padding:1px 4px;border-radius:4px}
+#infd{width:100%;height:auto;color:var(--tx)}
+@media print{body *{visibility:hidden}#inf,#inf *{visibility:visible}#inf{position:absolute;inset:auto;left:0;top:0;width:100%;background:#fff;padding:0;display:block}#infc{max-height:none;overflow:visible;border:0;box-shadow:none;max-width:none;color:#000;background:#fff}#infh button,#infn{display:none}#infh{position:static}}
+
+#er{display:none;margin:6px 0;padding:8px 10px;border-left:4px solid #d33;background:rgba(220,50,50,.12);border-radius:6px;font-size:13px;line-height:1.45}
+#er.on{display:block}#er b{color:#d33}
+#dg{margin:8px 0}#dg h2{margin:0 0 6px}
+.dgr{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 0;border-top:1px solid var(--bd);font-size:12.5px}
+.dgr:first-of-type{border-top:0}.dgr>b{min-width:52px}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);font-size:12px;margin-right:3px}
+.chip.w{background:#f4f4f1;color:#111}.chip.k{background:#1b1b1b;color:#eee}
+.mb{display:flex;align-items:center;gap:5px;font-size:12px}.mb .bt{position:relative;width:90px;height:10px;background:rgba(127,127,127,.25);border-radius:5px;overflow:hidden}
+.mb .bt i{position:absolute;top:0;bottom:0;background:var(--ac)}.mb .bt:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--tx);opacity:.5}
+.mb b{min-width:34px;text-align:right}
+#tut{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:flex;align-items:center;justify-content:center;padding:12px}
+#tutc{max-width:520px;width:100%}#tutc h2{font:800 1.2em Georgia,serif;margin:0 0 6px;color:var(--ac)}#tutc p,#tutc li{font-size:14px;line-height:1.5}
+#tdt{flex:1;text-align:center;letter-spacing:4px;color:var(--ac)}
+body.fs header,body.fs footer,body.fs #rb,body.fs #sc,body.fs #st{display:none}
+body.fs main{grid-template-columns:1fr;padding:6px}
+body.fs canvas{width:min(calc(100vw - 150px),calc(100dvh - 64px));border-radius:6px}
+body.fs #row{justify-content:center}body.fs #cw{margin:0}
+body.fs{font-size:18px}body.fs #sb{width:150px}body.fs .bar{justify-content:center}body.fs .nf{display:none}
+body.comp #tabs,body.comp #rb>.card:not(#dg){display:none!important}
+
+/* ===== Tema Arena (padrão): visual de jogo de luta ===== */
+:root:not([data-theme="light"]){--bg:#070a1c;--card:#10173a;--tx:#e9edff;--mut:#93a0d0;--ac:#18e0b4;--bd:rgba(120,140,255,.28);--code:#060a1d;--ct:#a8ffe9;--fl:#141a3c}
+:root:not([data-theme="light"]) body{background:radial-gradient(900px 520px at 12% -8%,rgba(60,90,255,.35),transparent 60%),radial-gradient(800px 480px at 100% 0,rgba(190,40,200,.28),transparent 60%),#070a1c;background-attachment:fixed;font-family:Rajdhani,"Segoe UI",system-ui,sans-serif;font-size:16.5px;font-weight:500}
+:root:not([data-theme="light"]) body.fs{font-size:18px}
+:root:not([data-theme="light"]) header{border-left-color:#18e0b4;box-shadow:-4px 0 14px -4px rgba(24,224,180,.7)}
+:root:not([data-theme="light"]) h1{font:900 20px/1.2 Orbitron,"Arial Black",sans-serif;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,#fff,#18e0b4 55%,#6ea0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root:not([data-theme="light"]) header p{color:var(--mut)}
+:root:not([data-theme="light"]) .card{background:linear-gradient(165deg,rgba(24,32,84,.96),rgba(11,15,42,.96));border-color:var(--bd)}
+:root:not([data-theme="light"]) .card h2{font-family:Orbitron,Georgia,sans-serif;font-size:13px;letter-spacing:.05em}
+:root:not([data-theme="light"]) canvas{border:2px solid rgba(24,224,180,.55);box-shadow:0 0 28px rgba(24,224,180,.28),0 0 90px rgba(110,60,255,.25)}
+:root:not([data-theme="light"]) button{background:linear-gradient(135deg,#18e0b4,#2aa6ff);color:#03121c;font-family:Rajdhani,"Segoe UI",sans-serif;font-size:15px;font-weight:800;letter-spacing:.03em;border-radius:10px;transition:transform .12s,box-shadow .12s}
+:root:not([data-theme="light"]) button:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(24,224,180,.45)}
+:root:not([data-theme="light"]) button.s{background:rgba(120,140,255,.08);color:var(--tx);border:1px solid var(--bd)}
+:root:not([data-theme="light"]) button.s:hover{border-color:var(--ac);box-shadow:0 0 12px rgba(24,224,180,.3)}
+:root:not([data-theme="light"]) button.s.on{background:var(--ac);color:#03121c}
+:root:not([data-theme="light"]) button:disabled{opacity:.5;filter:grayscale(.5);transform:none;box-shadow:none}
+:root:not([data-theme="light"]) #go{font-size:17px;padding:8px 20px;background:linear-gradient(135deg,#ff3d81,#ff9a3d);color:#fff;text-transform:uppercase;letter-spacing:.07em}
+:root:not([data-theme="light"]) #go:hover{box-shadow:0 4px 20px rgba(255,61,129,.55)}
+:root:not([data-theme="light"]) select{background:#0e1432}
+:root:not([data-theme="light"]) #sb{background:linear-gradient(170deg,rgba(24,32,84,.96),rgba(10,14,40,.96));border-color:rgba(24,224,180,.45);box-shadow:0 0 26px rgba(24,224,180,.18)}
+:root:not([data-theme="light"]) #sb .tm b{font:900 .8em Orbitron,sans-serif;text-shadow:0 0 10px var(--c)}
+:root:not([data-theme="light"]) #sb .dt{width:13px;height:13px;border-radius:3px;transform:rotate(45deg);border:2px solid var(--c);opacity:.5}
+:root:not([data-theme="light"]) #sb .dt.on{background:var(--c);opacity:1;box-shadow:0 0 12px var(--c),0 0 24px var(--c)}
+:root:not([data-theme="light"]) #ta::after{content:"VS";margin-top:12px;font:900 .72em Orbitron,sans-serif;color:var(--mut);letter-spacing:.2em}
+:root:not([data-theme="light"]) #rdn{color:#9fb2ff;font-family:Orbitron,sans-serif;font-size:.6em}
+:root:not([data-theme="light"]) #tmr{font:900 1.5em/1.1 Orbitron,monospace;text-shadow:0 0 14px rgba(24,224,180,.85)}
+:root:not([data-theme="light"]) #tmr.hot{color:#ff4d6d;text-shadow:0 0 16px #ff2d55;animation:hot .5s infinite alternate}
+@keyframes hot{to{opacity:.55}}
+:root:not([data-theme="light"]) #tbar{background:linear-gradient(90deg,#18e0b4,#6ea0ff)}
+:root:not([data-theme="light"]) #vtc{background:linear-gradient(160deg,#17236a,#0b1030);border-color:#18e0b4;box-shadow:0 0 40px rgba(24,224,180,.5),0 0 120px rgba(255,61,129,.35)}
+:root:not([data-theme="light"]) #vtc h2{font-family:Orbitron,"Arial Black",sans-serif;text-shadow:0 0 18px currentColor}
+:root:not([data-theme="light"]) #infc,:root:not([data-theme="light"]) #tutc,:root:not([data-theme="light"]) #ovc{box-shadow:0 0 40px rgba(24,224,180,.25),0 10px 50px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){:root:not([data-theme="light"]) #tmr.hot{animation:none}}
 [hidden]{display:none!important}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px;z-index:5}
-#ovc{max-width:440px;width:100%}
+#ovc{max-width:440px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto}
 fieldset{border:0;padding:0;margin:0 0 8px}fieldset label{display:block;padding:2px 0}
 #ovm{color:var(--mut);font-size:13px;margin:4px 0 0}
 #cw{position:relative;width:max-content}
 #rz{position:absolute;right:2px;bottom:2px;width:24px;height:24px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--ac) 50%);border-bottom-right-radius:11px}
-@media (max-width:900px){canvas{width:min(calc(100vw - 24px),calc(100dvh - 190px))}}
+@media (max-width:900px){canvas{width:min(calc(100vw - 24px),calc(100dvh - 230px))}#row{flex-direction:column-reverse;align-items:stretch}#sb{width:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px}#sb .mid{order:0;flex:1;padding:0;border:0}#sb #ta{order:-1}#sb #tb{order:1}#sb .tm{flex-direction:column}}
 body.mx #rb,body.mx footer{display:none}
 body.mx main{grid-template-columns:1fr}
 body.mx #cw{margin:0 auto}
-body.mx canvas{width:min(calc(100vw - 24px),calc(100dvh - 130px))}
+body.mx canvas{width:min(calc(100vw - 150px),calc(100dvh - 130px))}body.mx #row{justify-content:center}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
-<h1>Simulador de Sumô Autônomo</h1>
-<p>Projeto do robô: Prof. Altair Fábio Silvério Ribeiro, IFTM Campus Patrocínio, Técnico em Eletrônica.</p>
+<svg id="logo" viewBox="0 0 64 64" width="46" height="46" role="img" aria-label="Emblema do simulador: dois robôs com rampa frente a frente em um dojô"><defs><linearGradient id="lgx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa35f"/><stop offset="1" stop-color="#14522f"/></linearGradient></defs><path d="M32 2 58 12v22c0 14-12 24-26 28C18 58 6 48 6 34V12z" fill="url(#lgx)" stroke="#0c2e1b" stroke-width="2"/><circle cx="32" cy="31" r="17" fill="#f4f4f1"/><circle cx="32" cy="31" r="13.5" fill="#111"/><g transform="translate(24 31)"><rect x="-5" y="-4.5" width="8" height="9" rx="1.5" fill="#4a90d9"/><path d="M3-4.5 7-3v6L3 4.5z" fill="#d8dde0"/></g><g transform="translate(40 31)"><rect x="-3" y="-4.5" width="8" height="9" rx="1.5" fill="#e8a33d"/><path d="M-3-4.5-7-3v6l4 1.5z" fill="#d8dde0"/></g><rect x="31" y="14" width="2" height="34" fill="#b8602e" opacity=".0"/></svg>
+<div><h1>Simulador de Sumô Autônomo</h1>
+<p>Projeto do robô: Prof. Altair Fábio Silvério Ribeiro, IFTM Campus Patrocínio, Técnico em Eletrônica.</p></div>
 </header>
 <div id="ov"><div class="card" id="ovc" role="dialog" aria-labelledby="ovt">
 <h2 id="ovt">Nova simulação</h2>
@@ -62,26 +165,132 @@ body.mx canvas{width:min(calc(100vw - 24px),calc(100dvh - 130px))}
 <label><input type="radio" name="md" value="treino"> Treino individual (um robô)</label></fieldset>
 <label class="f">Código do Robô A (arquivo .ino) <input type="file" id="fa" accept=".ino"></label>
 <label class="f" id="lb">Código do Robô B (arquivo .ino) <input type="file" id="fb" accept=".ino"></label>
+<label style="display:block;margin:8px 0;font-size:13.5px"><input type="checkbox" id="cp"> <b>Modo competição:</b> o código das equipes fica oculto durante toda a partida e depois dela, para que uma equipe não veja a estratégia da outra.</label>
+<label style="display:block;margin:8px 0;font-size:13.5px"><input type="checkbox" id="rl"> <b>Modo realista:</b> os dois motores respondem de forma diferente ao mesmo PWM, os sensores IR têm ruído e desvio, e o HC-SR04 falha de vez em quando. Desmarcado, tudo é ideal.</label>
 <p style="font-size:13px;color:var(--mut);margin:6px 0">Os sensores IR do simulador são ideais: preto ≈ 900, branco ≈ 20, com transição gradual na borda. Funcionam com qualquer limite entre esses valores. No robô real, calibre cada sensor e use no código os limites medidos.</p>
 <p style="font-size:13px;color:var(--mut);margin:6px 0">Os motores também são ideais: o mesmo valor de PWM no motor direito e no esquerdo gera a mesma velocidade e o mesmo torque, então o robô anda reto com PWM iguais. No robô real, um motor costuma girar mais que o outro; meça isso e compense nos valores de PWM do código.</p>
-<div class="bar"><button id="ok" disabled>Começar</button><button id="ex" class="s">Usar código de exemplo</button></div>
+<div class="bar"><button id="ok" disabled>Começar</button><button id="ex" class="s">Usar código de exemplo</button><button id="ib2" class="s">Projeto do robô real</button><button id="hb2" class="s">Ajuda</button></div>
 <p id="ovm"></p></div></div>
+<div id="inf" hidden><div id="infc" role="dialog" aria-modal="true" aria-labelledby="inft">
+<div id="infh"><h2 id="inft">Projeto do robô real: como replicar o que o simulador representa</h2><button id="infp" class="s">Imprimir</button><button id="infx">Fechar</button></div>
+<div id="infn"><a href="#i1">Visão geral</a><a href="#i2">Componentes</a><a href="#i3">Pinos</a><a href="#i4">Diagrama</a><a href="#i5">Alimentação</a><a href="#i6">Ponte H</a><a href="#i7">Montagem</a><a href="#i8">Medidas</a><a href="#i9">Calibração</a></div>
+<h3 id="i1">1. Visão geral</h3>
+<p>Robô de sumô autônomo de até <b>800 g</b>, com chassi de <b>MDF</b> cortado a laser, tração diferencial por <b>dois motores DC com roda</b> atrás, uma <b>roda boba</b> na parte central da frente, <b>rampa frontal</b>, três sensores infravermelhos de reflexão no piso (dois na frente e um atrás) para não sair do dojô, e um sensor ultrassônico na frente para achar o adversário. Tudo é controlado por um <b>Arduino Uno</b>, e os motores são acionados por um módulo <b>ponte H L9110S</b>.</p>
+<div class="nt">Limites do Edital 2026: no início da luta o robô cabe em <b>22 cm × 22 cm</b> (altura livre) e pesa no máximo <b>800 g</b>. O dojô tem <b>154 cm</b> de diâmetro, <b>5 cm</b> de elevação e borda branca de <b>5 cm</b>.</div>
+<h3 id="i2">2. Lista de componentes</h3>
+<div class="tbw"><table class="tbl"><tr><th>Item</th><th>Qtd.</th><th>Modelo e observações</th></tr>
+<tr><td>Microcontrolador</td><td>1</td><td>Arduino Uno (ATmega328P), programado pelo Arduino IDE.</td></tr>
+<tr><td>Driver dos motores</td><td>1</td><td>Módulo ponte H dupla <b>L9110S</b> (mini driver). Motores CC de 2,5 a 12 V e até 800 mA por canal. Entradas A-1A, A-1B, B-1A, B-1B aceitam sinal digital ou PWM.</td></tr>
+<tr><td>Sensores de piso</td><td>3</td><td>Módulo sensor reflexivo infravermelho <b>TCRT5000</b>, usado pela saída analógica (A0 do módulo). Dois na frente (direita e esquerda) e um atrás.</td></tr>
+<tr><td>Sensor de distância</td><td>1</td><td><b>HC-SR04</b> (ultrassônico, 4 pinos: Vcc, Trig, Echo, Gnd), alimentado em 5 V, na frente do robô.</td></tr>
+<tr><td>Motores</td><td>2</td><td>Motor CC com caixa de redução e eixo para roda (amarelo, tipo “TT”), preso ao chassi com parafuso M3 de 30 mm e porca. <b>Motor CC com caixa de redução 48:1, 3 a 6 V, cerca de 200 rpm</b> (sem carga, na tensão nominal).</td></tr>
+<tr><td>Rodas de tração</td><td>2</td><td>Rodas de borracha que acompanham os motores, encaixadas no eixo, uma de cada lado, atrás. <b>Diâmetro do pneu 64 mm, largura 25 mm.</b> A 200 rpm a roda chega a cerca de 0,67 m/s (π × 0,064 m × 200 / 60).</td></tr>
+<tr><td>Roda boba</td><td>1</td><td>Roda ou esfera livre (caster) na <b>parte central da frente</b>, sob o chassi, só para apoio: não é tracionada nem controlada. O modelo e a altura devem deixar o chassi nivelado, com a rampa rente ao piso.</td></tr>
+<tr><td>Baterias</td><td>2</td><td>Células <b>18650 de 4,2 V</b> (carregadas), em <b>suporte duplo</b> ligado em série: 4,2 V + 4,2 V = <b>8,4 V</b>.</td></tr>
+<tr><td>Chave liga/desliga</td><td>1</td><td>Mini chave gangorra de 2 terminais, no positivo da bateria.</td></tr>
+<tr><td>Botão de partida</td><td>1</td><td>Chave push button PBS-102 (2 terminais). O código identifica sozinho se ele é NA ou NF, desde que fique solto ao ligar.</td></tr>
+<tr><td>Chassi</td><td>1</td><td>MDF cortado a laser, com compartimentos para motores, Arduino, ponte H e bateria, e rampa frontal.</td></tr>
+<tr><td>Ligações</td><td>-</td><td>Fios, jumpers, conector de emenda de 5 vias (ou solda com estanho isolada com fita ou tubo termorretrátil), parafusos M3 de 10 mm e porcas.</td></tr></table></div>
+<div class="nt w">O modelo e as medidas da roda boba não constam nos materiais do projeto: escolha uma que deixe o chassi nivelado. O simulador considera os dois motores iguais (veja “Calibração”).</div>
+<h3 id="i3">3. Tabela de pinos</h3>
+<div class="tbw"><table class="tbl"><tr><th>Pino do Arduino</th><th>Liga em</th><th>Nome no código</th></tr>
+<tr><td>A0</td><td>Saída analógica do IR <b>traseiro</b></td><td><code>SENSOR_IR_TRASEIRA</code></td></tr>
+<tr><td>A1</td><td>Saída analógica do IR <b>frente direita</b></td><td><code>SENSOR_IR_FRENTE_DIREITA</code></td></tr>
+<tr><td>A2</td><td>Saída analógica do IR <b>frente esquerda</b></td><td><code>SENSOR_IR_FRENTE_ESQUERDA</code></td></tr>
+<tr><td>7</td><td>HC-SR04, Trig (emite o pulso)</td><td><code>PINO_TRIG</code></td></tr>
+<tr><td>8</td><td>HC-SR04, Echo (tempo de ida e volta)</td><td><code>PINO_ECHO</code></td></tr>
+<tr><td>~5 (PWM)</td><td>L9110S, entrada <b>A-1B</b> (motor direito, ré)</td><td><code>MOTOR_DIREITA_ENTRADA_B</code></td></tr>
+<tr><td>~6 (PWM)</td><td>L9110S, entrada <b>A-1A</b> (motor direito, frente)</td><td><code>MOTOR_DIREITA_ENTRADA_A</code></td></tr>
+<tr><td>~10 (PWM)</td><td>L9110S, entrada <b>B-1B</b> (motor esquerdo, ré)</td><td><code>MOTOR_ESQUERDA_ENTRADA_B</code></td></tr>
+<tr><td>~11 (PWM)</td><td>L9110S, entrada <b>B-1A</b> (motor esquerdo, frente)</td><td><code>MOTOR_ESQUERDA_ENTRADA_A</code></td></tr>
+<tr><td>13</td><td>Um terminal do botão (o outro vai ao GND)</td><td><code>BOTAO_LIGAR</code>, com <code>INPUT_PULLUP</code></td></tr>
+<tr><td>Vin</td><td>Positivo da bateria (8,4 V), depois da chave</td><td>-</td></tr>
+<tr><td>5V</td><td>Emenda com o VCC dos 3 IR e do HC-SR04</td><td>-</td></tr>
+<tr><td>GND</td><td>GND comum (emenda): bateria (−), ponte H, sensores e botão</td><td>-</td></tr></table></div>
+<p>Motor <b>A</b> (bornes da ponte H) é o <b>motor direito</b>, e motor <b>B</b> é o <b>esquerdo</b>. No simulador os pinos são os mesmos da tabela.</p>
+<h3 id="i4">4. Diagrama de blocos</h3>
+<svg id="infd" viewBox="0 0 760 440" role="img" aria-label="Diagrama de blocos das ligações do robô" font-family="sans-serif" font-size="12">
+<g fill="none" stroke="currentColor" stroke-width="1.6">
+<rect x="290" y="96" width="180" height="250" rx="8" fill="rgba(0,120,140,.14)"/>
+<rect x="20" y="30" width="190" height="34" rx="6"/><rect x="20" y="76" width="190" height="34" rx="6"/><rect x="20" y="122" width="190" height="34" rx="6"/>
+<rect x="20" y="186" width="190" height="64" rx="6"/><rect x="20" y="290" width="190" height="40" rx="6"/>
+<rect x="550" y="110" width="190" height="110" rx="6"/><rect x="550" y="270" width="190" height="40" rx="6"/><rect x="550" y="330" width="190" height="40" rx="6"/>
+<rect x="270" y="10" width="220" height="40" rx="6" fill="rgba(232,163,61,.2)"/>
+<path d="M210 47H290M210 93H290M210 139H290"/>
+<path d="M210 205H290M210 232H290"/><path d="M210 310H290"/>
+<path d="M470 130H550M470 160H550M470 190H550M470 215H550"/>
+<path d="M645 220V270M550 200H538V350H550"/>
+<path d="M380 50V96"/><path d="M490 30H645V110"/>
+</g>
+<g fill="currentColor">
+<text x="380" y="118" text-anchor="middle" font-weight="700" font-size="14">Arduino Uno</text>
+<text x="115" y="51" text-anchor="middle">IR traseiro (TCRT5000)</text><text x="115" y="97" text-anchor="middle">IR frente direita</text><text x="115" y="143" text-anchor="middle">IR frente esquerda</text>
+<text x="115" y="212" text-anchor="middle">HC-SR04</text><text x="115" y="228" text-anchor="middle" font-size="11">ultrassônico, frente</text><text x="115" y="243" text-anchor="middle" font-size="11">Vcc · Trig · Echo · Gnd</text>
+<text x="115" y="314" text-anchor="middle">Botão de ligar</text>
+<text x="645" y="130" text-anchor="middle" font-weight="700">Ponte H L9110S</text><text x="645" y="148" text-anchor="middle" font-size="11">Motor A = direito</text><text x="645" y="163" text-anchor="middle" font-size="11">Motor B = esquerdo</text>
+<text x="645" y="290" text-anchor="middle">Motor DC direito + roda</text><text x="645" y="350" text-anchor="middle">Motor DC esquerdo + roda</text>
+<text x="380" y="27" text-anchor="middle" font-weight="700">2 × 18650 (4,2 V) = 8,4 V</text><text x="380" y="42" text-anchor="middle" font-size="11">→ chave → Vin e VCC da ponte H</text>
+<text x="250" y="43" text-anchor="middle" font-size="11">A0</text><text x="250" y="89" text-anchor="middle" font-size="11">A1</text><text x="250" y="135" text-anchor="middle" font-size="11">A2</text>
+<text x="250" y="201" text-anchor="middle" font-size="11">7 (Trig)</text><text x="250" y="228" text-anchor="middle" font-size="11">8 (Echo)</text><text x="250" y="306" text-anchor="middle" font-size="11">13</text>
+<text x="510" y="126" text-anchor="middle" font-size="11">~6 (A-1A)</text><text x="510" y="156" text-anchor="middle" font-size="11">~5 (A-1B)</text><text x="510" y="186" text-anchor="middle" font-size="11">~11 (B-1A)</text><text x="510" y="211" text-anchor="middle" font-size="11">~10 (B-1B)</text>
+<text x="380" y="372" text-anchor="middle" font-size="11">5V → VCC dos 3 IR e do HC-SR04 (emenda)</text><text x="380" y="388" text-anchor="middle" font-size="11">GND comum: bateria (−), Arduino, ponte H, sensores e botão</text>
+<text x="380" y="408" text-anchor="middle" font-size="11" opacity=".75">Diagrama de blocos. Os detalhes de cada fio estão nas tabelas.</text>
+</g></svg>
+<h3 id="i5">5. Alimentação</h3>
+<ul><li>As duas 18650 em série dão <b>8,4 V</b>. O positivo passa pela chave gangorra e alimenta o <b>Vin</b> do Arduino e o <b>VCC da ponte H</b>; o negativo é o GND comum.</li>
+<li>Os sensores IR e o HC-SR04 usam <b>5 V</b> do Arduino: una os fios de VCC dos quatro módulos em uma emenda e leve um jumper ao pino 5V. Faça o mesmo com os GND, levando um jumper a um GND do Arduino.</li>
+<li>Confira a polaridade antes de ligar e use carregador adequado para as 18650. Não deixe os motores travados por muito tempo: os motores são de 3 a 6 V e, com 8,4 V direto da bateria, trabalham acima da tensão nominal: giram mais rápido, esquentam mais e duram menos. Se os motores esquentarem, limite o PWM máximo no código (cerca de 180 a 200 equivale a 6 V).</li></ul>
+<h3 id="i6">6. Controle dos motores pela ponte H L9110S</h3>
+<div class="tbw"><table class="tbl"><tr><th>A-1A (pino ~6 ou ~11)</th><th>A-1B (pino ~5 ou ~10)</th><th>Resultado</th></tr>
+<tr><td>PWM</td><td>LOW</td><td>Gira para frente, com a velocidade do PWM</td></tr>
+<tr><td>LOW</td><td>PWM</td><td>Gira para trás, com a velocidade do PWM</td></tr>
+<tr><td>LOW</td><td>LOW</td><td>Motor parado</td></tr>
+<tr><td>HIGH</td><td>LOW</td><td>Frente na velocidade máxima</td></tr>
+<tr><td>LOW</td><td>HIGH</td><td>Ré na velocidade máxima</td></tr></table></div>
+<p>O PWM vai de 0 (0%) a 255 (100%). O mesmo vale para o motor B. Giro no lugar: um motor para frente e o outro para trás.</p>
+<h3 id="i7">7. Montagem mecânica, em resumo</h3>
+<ul><li>Prenda os dois motores nos recortes laterais do chassi com parafuso M3 de 30 mm e porca, e encaixe as rodas nos eixos.</li>
+<li>Fixe o Arduino Uno, a ponte H L9110S e o suporte duplo da bateria com parafusos M3 de 10 mm e porcas.</li>
+<li>Monte o HC-SR04 na frente, voltado para o adversário, e os três módulos IR na base, voltados para o piso: dois na frente (direita e esquerda) e um atrás.</li>
+<li>Instale a chave gangorra e o botão de partida na lateral ou no topo, onde fiquem acessíveis.</li>
+<li>Coloque a roda boba na parte central da frente, sob o chassi, e a rampa frontal rente ao piso.</li>
+<li>O peso final tem que ficar em até 800 g e o robô dentro de 22 cm × 22 cm.</li></ul>
+<h3 id="i8">8. Medidas do modelo do simulador</h3>
+<div class="tbw"><table class="tbl"><tr><th>Item</th><th>No simulador (aproximado)</th></tr>
+<tr><td>Corpo</td><td>18 cm de comprimento × 15 cm de largura, mais a rampa de 4,5 cm na frente</td></tr>
+<tr><td>Rodas de tração</td><td>No centro do corpo, uma de cada lado, com cerca de 14,5 cm entre os centros</td></tr>
+<tr><td>IR frente direita e esquerda</td><td>15,5 cm à frente do eixo das rodas, 5 cm para cada lado do centro</td></tr>
+<tr><td>IR traseiro</td><td>5,5 cm atrás do eixo, no centro</td></tr>
+<tr><td>HC-SR04</td><td>11 cm à frente do eixo, olhando para frente; o cone de leitura tem cerca de ±11,5° mais a largura do alvo</td></tr>
+<tr><td>Dojô</td><td>Diâmetro de 154 cm (borda branca de 5 cm); linhas Shikiri-sen marrons de 2 cm × 20 cm</td></tr></table></div>
+<p>São medidas simplificadas para o simulador. No robô real, meça as posições dos sensores e ajuste o código à sua montagem.</p>
+<h3 id="i9">9. Calibração: o que o simulador considera ideal e o que fazer no robô real</h3>
+<div class="nt w"><b>No simulador tudo é ideal:</b> os sensores IR leem cerca de 900 sobre o preto e 20 sobre o branco, e o mesmo PWM nos dois motores dá a mesma velocidade e o mesmo torque. <b>No robô real isso precisa ser ajustado.</b></div>
+<ul><li><b>Sensores IR:</b> com um programa que imprime <code>analogRead</code> no Monitor Serial, meça cada sensor sobre o preto e sobre a faixa branca, na altura em que ele fica no robô. Use como limite um valor entre as duas leituras (por exemplo, a média) e coloque nos três <code>LIMITE_BRANCO_PRETO_*</code> do código. Neste módulo o branco lê <b>menos</b> que o preto. Calibre cada sensor separadamente e refaça se a iluminação do local mudar.</li>
+<li><b>Motores:</b> com o mesmo PWM, um motor costuma girar mais que o outro. Teste o robô andando em linha reta e compense nos valores de PWM do código (reduza o do motor mais rápido) até ele andar reto.</li>
+<li><b>HC-SR04:</b> confira com uma régua se a distância lida confere com a real. Reflexos do chão e de paredes laterais podem dar leituras falsas.</li>
+<li><b>Partida:</b> pelo Edital, o robô só pode se mover 3 s depois de acionado o botão. O código de exemplo já aguarda esses 3 s.</li></ul>
+</div></div>
+<div id="tut" hidden><div class="card" id="tutc" role="dialog" aria-modal="true" aria-labelledby="tutt"><div id="tuts"></div><div class="bar"><button id="tpv" class="s">Anterior</button><span id="tdt"></span><button id="tnx">Próximo</button><button id="tsk" class="s">Pular</button></div></div></div>
 <main>
 <section>
-<div id="cw"><canvas id="cv" width="640" height="640"></canvas><div id="vt" hidden><div id="vtc" role="alert"><div class="tr" id="vtt"></div><h2 id="vth"></h2><p id="vtp"></p><button id="vtx">Fechar</button></div></div><div id="rz" title="Arraste para redimensionar (duplo clique restaura)"></div></div>
+<div id="row"><div id="cw"><canvas id="cv" width="960" height="960"></canvas><div id="vt" hidden><div id="vtc" role="alert"><div class="tr" id="vtt"></div><h2 id="vth"></h2><p id="vtp"></p><button id="vtx">Fechar</button></div></div><div id="rz" title="Arraste para redimensionar (duplo clique restaura)"></div></div>
+<div id="sb"><div class="tm" id="ta"><b>Robô A</b><span class="dots"><i class="dt"></i><i class="dt"></i></span></div><div class="mid"><div id="rdn">Round 1/3</div><div id="tmr">60.0</div><div class="trk"><i id="tbar"></i></div></div><div class="tm" id="tb"><b>Robô B</b><span class="dots"><i class="dt"></i><i class="dt"></i></span></div></div></div>
 <div class="bar">
 <button id="go">Iniciar partida</button>
 <button id="pz" class="s">Pausar</button>
-<label><input type="checkbox" id="sl"> Câmera lenta</label>
-<button id="zr" class="s">Zerar</button><button id="mn" class="s">Trocar modo ou arquivos</button><button id="mx" class="s">Maximizar dojô</button>
+<label>Velocidade <select id="sp"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+<button id="zr" class="s nf">Zerar</button><button id="mn" class="s nf">Trocar modo ou arquivos</button><button id="mx" class="s nf">Maximizar dojô</button>
+<button id="rep" class="s">Repetir round</button><button id="th" class="s nf">Tema</button><button id="ib" class="s nf">Projeto real</button><button id="dgb" class="s nf">Diagnóstico</button><button id="fs" class="s">Tela cheia</button><button id="sn" class="s">Som: desligado</button><button id="mu" class="s">Música: desligada</button><button id="hb" class="s nf">Ajuda</button>
 </div>
 <div id="sc"></div><div id="st"></div>
 </section>
-<section id="rb"></section>
+<section id="rb"><div id="er" role="alert"></div><div id="dg" class="card" hidden></div></section>
 </main>
 <footer>Cole o código .ino de cada equipe (ou carregue o arquivo) e clique em “Iniciar partida”. Regras do Edital 2026: dojô de 154 cm, rounds de 60 s, até 3 rounds, vence quem fizer 2 pontos de Yuko; penalidade para robô que se move antes dos 3 s ou fica parado por mais de 10 s (duas penalidades dão Yuko ao adversário); o código fica travado durante a partida. O simulador aperta o botão do pino 13 e o código segue a própria contagem. É um modelo simplificado: serve para testar a lógica da estratégia, não para prever o resultado real. © Projeto do robô: Prof. Altair Fábio Silvério Ribeiro, IFTM Campus Patrocínio. Direitos autorais do projeto preservados.</footer>
 <script>
 const $=s=>document.querySelector(s),RIN=72,ROUT=77,DT=.002;
+let REAL=false,SON=false,COMP=false;
 const CFG={gR:1,vmax:60,dz:.18,W:13,ax:3,rad:10,ramp:.3,ir:[900,20]};
 const DEF=`#define SENSOR_IR_TRASEIRA A0
 #define SENSOR_IR_FRENTE_DIREITA A1
@@ -206,16 +415,22 @@ let T=0,ph='idle',paused=false,yk=[0,0],pen=[0,0],rd=1,tint=0,msg='',fr=0;
 const R=[0,1].map(i=>({i,nome:'AB'[i],cor:['#4a90d9','#e8a33d'][i],log:[]}));
 R.forEach(r=>{
  const d=document.createElement('div');d.className='card';
- d.innerHTML=`<h2 style="color:${r.cor}">Robô ${r.nome}</h2><textarea spellcheck="false" aria-label="Código do robô ${r.nome}"></textarea><label class="f">Carregar arquivo .ino <input type="file" accept=".ino,.txt,.cpp"></label><pre class="mon" aria-live="off"></pre>`;
- $('#rb').append(d);r.card=d;r.ta=d.querySelector('textarea');r.mon=d.querySelector('pre');
+ d.innerHTML=`<h2 style="color:${r.cor}">Robô ${r.nome}</h2><div class="ce"><div class="ln" aria-hidden="true"></div><textarea wrap="off" spellcheck="false" aria-label="Código do robô ${r.nome}"></textarea></div><label class="f">Carregar arquivo .ino <input type="file" accept=".ino,.txt,.cpp"></label><pre class="mon" aria-live="off"></pre>`;
+ $('#rb').append(d);r.card=d;r.ta=d.querySelector('textarea');r.ln=d.querySelector('.ln');r.ta.onscroll=()=>{r.ln.scrollTop=r.ta.scrollTop};r.mon=d.querySelector('pre');
  r.def=r.i?DEF.replace('ATACAR_MOTOR_DIREITA 210','ATACAR_MOTOR_DIREITA 255').replace('ATACAR_MOTOR_ESQUERDA 200','ATACAR_MOTOR_ESQUERDA 255'):DEF;
  d.querySelector('input').onchange=e=>{const f=e.target.files[0];f&&f.text().then(t=>r.ta.value=t)};
 });
 
+let tab=0;
+const tabsEl=document.createElement('div');tabsEl.id='tabs';
+R.forEach((r,j)=>{const b=document.createElement('button');b.className='s';b.textContent='Robô '+r.nome;b.onclick=()=>{tab=j;showTab()};tabsEl.append(b)});
+$('#rb').prepend(tabsEl);
+function showTab(){const t=mode=='treino';R.forEach((r,j)=>r.card.hidden=t?j!=0:j!=tab);tabsEl.hidden=t;[...tabsEl.children].forEach((b,j)=>b.classList.toggle('on',j==tab))}
+
 /* Arduino C++ -> JavaScript (geradores: delay/pulseIn cedem o tempo ao simulador) */
 const TY='(?:int|long|byte|bool|boolean|float|double|char|uint8_t|uint16_t|uint32_t)';
 function tr(src){
- let s=src.replace(/\r/g,'').replace(/("(?:\\.|[^"\\\n])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,(m,q)=>q||' ');
+ let s=src.replace(/\r/g,'').replace(/("(?:\\.|[^"\\\n])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,(m,q)=>q||m.replace(/[^\n]+/g,' '));
  s=s.replace(/^[ \t]*#define[ \t]+(\w+)[ \t]+(.+)$/gm,'const $1 = $2;').replace(/^[ \t]*#.*$/gm,'');
  s=s.replace(/^\s*(?:void|int|bool|long|float)\s+\w+\s*\([^)]*\)\s*;/gm,'');
  const fn=[...s.matchAll(/\b(?:void|int|bool|long|float)\s+(\w+)\s*\([^)]*\)\s*(?=\{)/g)].map(m=>m[1]);
@@ -240,10 +455,10 @@ const SN=[[-5.5,0],[15.5,5],[15.5,-5]];
 const pt=(r,f,s)=>[r.x+Math.cos(r.th)*f-Math.sin(r.th)*s,r.y+Math.sin(r.th)*f+Math.cos(r.th)*s];
 const wh=p=>{const q=Math.hypot(p[0],p[1]);return q>RIN&&q<=ROUT};
 const cen=r=>[r.x+Math.cos(r.th)*CFG.ax,r.y+Math.sin(r.th)*CFG.ax];
-function sens(r,i){if(!SN[i])return 0;const[f,s]=SN[i],[b,w]=CFG.ir;let n=0;for(const[a,c]of[[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]])n+=wh(pt(r,f+a,s+c))?1:0;const v=b+(w-b)*n/5+(Math.random()-.5)*24;return Math.max(0,Math.min(1023,Math.round(v)))}
+function sens(r,i){if(!SN[i])return 0;const[f,s]=SN[i],[b,w]=CFG.ir;let n=0;for(const[a,c]of[[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]])n+=wh(pt(r,f+a,s+c))?1:0;const v=b+(w-b)*n/5+(Math.random()-.5)*(REAL?50:24)+(REAL&&r.off?r.off[i]:0);return Math.max(0,Math.min(1023,Math.round(v)))}
 function ping(r){const o=R[1-r.i],f=Math.cos(r.th),s=Math.sin(r.th),ox=r.x+f*11,oy=r.y+s*11,[cx,cy]=cen(o),dx=cx-ox,dy=cy-oy,d=Math.hypot(dx,dy);
  if(!d||Math.abs(Math.atan2(f*dy-s*dx,f*dx+s*dy))>.2+Math.asin(Math.min(1,CFG.rad/d)))return 0;
- const dist=d-CFG.rad;return dist>400?0:Math.round(Math.max(2,dist)*58.2)}
+ const dist=d-CFG.rad;if(dist>400)return 0;if(REAL){if(Math.random()<.05)return 0;return Math.round(Math.max(2,dist+(Math.random()-.5)*3)*58.2)}return Math.round(Math.max(2,dist)*58.2)}
 const fmt=x=>x===true?1:x===false?0:typeof x=='number'&&!Number.isInteger(x)?x.toFixed(2):String(x);
 function mkK(r){return{HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,A0:14,A1:15,A2:16,A3:17,A4:18,A5:19,
  pinMode(){},
@@ -254,34 +469,78 @@ function mkK(r){return{HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,A0:14,A1:15,
  *pulseIn(p,lv,to=1e9){const e=r.echo;r.echo=0;if(e&&e+450<=to){yield 450+e;return e}yield Math.min(to,1e6);return 0},
  *delay(ms){yield ms*1000},*delayMicroseconds(u){yield u},*tick(){yield 6},
  millis:()=>Math.floor(r.t/1000),micros:()=>r.t|0,
- Serial:{begin(){},print(x){r.buf+=fmt(x)},println(x=''){r.log.push(r.buf+fmt(x));r.buf='';if(r.log.length>80)r.log.shift()}},
+ Serial:{begin(){},available(){return 0},read(){return -1},write(){},flush(){},print(x){r.buf+=fmt(x)},println(x=''){r.log.push(r.buf+fmt(x));r.buf='';if(r.log.length>80)r.log.shift()}},
+ tone(){},noTone(){},pow:Math.pow,sqrt:Math.sqrt,sin:Math.sin,cos:Math.cos,tan:Math.tan,round:Math.round,
  abs:Math.abs,min:Math.min,max:Math.max,constrain:(x,a,b)=>Math.min(b,Math.max(a,x)),
  map:(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a)+c),
  random:(a,b)=>b===undefined?Math.floor(Math.random()*a):a+Math.floor(Math.random()*(b-a))}}
+
+/* Verificação do código e mensagens de erro em português */
+const KW=new Set('if for while switch return sizeof else do case break continue void int long bool float byte char unsigned const static boolean word short double'.split(' '));
+const NOSUP=/\b(Servo|SoftwareSerial|Wire|EEPROM|LiquidCrystal|String|attachInterrupt|struct|class|template|new|delete)\b/;
+function lint(src){
+ const E=[],clean=src.replace(/\r/g,'').replace(/("(?:\\.|[^"\\\n])*")|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' ')),L=clean.split('\n');
+ const st=[],pr={')':'(',']':'[','}':'{'};
+ L.forEach((ln,i)=>{if(/^\s*#/.test(ln))return;for(const ch of ln){if('([{'.includes(ch))st.push([ch,i+1]);else if(')]}'.includes(ch)){const t=st.pop();
+  if(!t)E.push([i+1,"'"+ch+"' sobrando: não há '"+pr[ch]+"' aberto antes."]);else if(t[0]!=pr[ch])E.push([i+1,"'"+ch+"' não combina com o '"+t[0]+"' aberto na linha "+t[1]+"."])}}});
+ st.forEach(([ch,l])=>E.push([l,"'"+ch+"' aberto aqui e nunca fechado"+(ch=='{'?' (falta uma } no final de um bloco?)':'')+'.']));
+ const nx=i=>{for(let j=i+1;j<L.length;j++)if(L[j].trim())return L[j].trim();return ''};
+ const defs=new Set([...clean.matchAll(/\b(?:void|int|bool|long|float|byte|boolean|unsigned\s+\w+)\s+(\w+)\s*\(/g)].map(m=>m[1]));
+ const mac=new Set([...clean.matchAll(/^[ \t]*#define[ \t]+(\w+)\(/gm)].map(m=>m[1]));
+ const K=mkK({});
+ L.forEach((ln,i)=>{const t=ln.trim();if(!t||t[0]=='#')return;
+  const bal=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length;
+  if(bal==0&&!/[;{},:(&|+\-*\/=?<>!^%.]$/.test(t)&&t!='}'&&!/^(if|else|for|while|switch|do|case|default)\b/.test(t)){
+   const n=nx(i);
+   if(!/^[{.)&|+\-*\/=?:,<>]/.test(n)&&!(/^(?:void|int|bool|long|float|byte|boolean|unsigned\s+\w+)\s+\w+\s*\(.*\)$/.test(t)&&n[0]=='{'))
+    E.push([i+1,'falta ponto e vírgula (;) no final desta linha.'])}
+  const u=t.match(NOSUP);if(u)E.push([i+1,"'"+u[1]+"' (biblioteca ou recurso) não é suportado pelo simulador."]);
+  for(const m of ln.matchAll(/(?<![.\w])([A-Za-z_]\w*)\s*\(/g)){const n=m[1];
+   if(!KW.has(n)&&!defs.has(n)&&!mac.has(n)&&!(n in K)&&n!='F'&&!NOSUP.test(n)&&!(t.includes('#')))E.push([i+1,"'"+n+"' não existe no simulador: confira o nome da função (maiúsculas e minúsculas contam)."])}});
+ if(!defs.has('setup'))E.push([0,'falta a função void setup().']);
+ if(!defs.has('loop'))E.push([0,'falta a função void loop().']);
+ const seen=new Set();return E.filter(e=>{const k=e.join('|');if(seen.has(k))return false;seen.add(k);return true}).slice(0,6)}
+function ptErr(e,src){const m=String(e&&e.message||e),ln=rx=>{const i=src.split('\n').findIndex(l=>rx.test(l));return i+1};let t;
+ if(t=m.match(/^(\w+) is not defined/))return[ln(new RegExp('\\b'+t[1]+'\\b')),"'"+t[1]+"' não foi declarada. Confira se o nome está escrito igual (maiúsculas e minúsculas) e se foi declarada antes de ser usada."];
+ if(t=m.match(/Cannot access '(\w+)' before initialization/))return[ln(new RegExp('\\b'+t[1]+'\\b')),"'"+t[1]+"' foi usada antes de ser declarada."];
+ if(t=m.match(/Identifier '(\w+)' has already been declared/))return[ln(new RegExp('\\b'+t[1]+'\\b')),"'"+t[1]+"' foi declarada mais de uma vez."];
+ if(/Assignment to constant/.test(m))return[0,'tentativa de alterar um valor definido por #define ou const. Se o valor precisa mudar, use uma variável (int).'];
+ if(/Unexpected|Invalid or unexpected|missing \)/.test(m))return[0,'erro de escrita no código. Confira chaves, parênteses, ponto e vírgula e comandos digitados de forma incomum.'];
+ if(/is not a function/.test(m))return[0,'chamada de algo que não é uma função: confira os nomes e parênteses.'];
+ return[0,m]}
+function fail(r,[l,m]){r.err.push([l,m]);r.log.push('ERRO'+(l?' (linha '+l+')':'')+': '+m);r.gen=null}
 function pre(r){
- Object.assign(r,{x:r.i?22:-22,y:r.i?-5:5,th:r.i?Math.PI/2:-Math.PI/2,lm:0,ref:null,ra:0,vL:0,vR:0,u:0,P:Array(20).fill(0),btn:0,t:0,tr:0,hi:0,echo:0,buf:'',log:[],out:false,gen:null});
+ Object.assign(r,{x:r.i?22:-22,y:r.i?-5:5,th:r.i?Math.PI/2:-Math.PI/2,lm:0,ref:null,ra:0,vL:0,vR:0,u:0,P:Array(20).fill(0),btn:0,t:0,tr:0,hi:0,echo:0,buf:'',log:[],err:[],out:false,gen:null,gL:(r.hw||{}).gL||1,gR:(r.hw||{}).gR||1,off:(r.hw||{}).off||[0,0,0]});
  r.cal=['TRASEIRA','FRENTE_DIREITA','FRENTE_ESQUERDA'].map(n=>+((r.ta.value.match(new RegExp('LIMITE_BRANCO_PRETO_'+n+'[ ]+([0-9]+)'))||[])[1]||0));
  r.cal.forEach((L,i)=>{if(L&&(L<=CFG.ir[1]||L>=CFG.ir[0]))r.log.push('AVISO: limite '+L+' do sensor '+['traseiro','frontal direito','frontal esquerdo'][i]+' fora da faixa simulada ('+CFG.ir[1]+' a '+CFG.ir[0]+').')});
+ if(!r.ta.value.trim())return;const le=lint(r.ta.value);if(le.length){le.forEach(fail.bind(null,r));return}
  try{const K=mkK(r),js=tr(r.ta.value);
   const[s,l]=new Function('K',`const{${Object.keys(K).join()}}=K;${js}\nreturn[typeof setup=='function'?setup:0,typeof loop=='function'?loop:0]`)(K);
   if(!s||!l)throw Error('faltam setup() e/ou loop()');
   r.gen=(function*(){yield*s();for(;;){yield*l();yield 20}})();
- }catch(e){r.log.push('ERRO: '+e.message)}
+ }catch(e){fail(r,ptErr(e,r.ta.value))}
 }
 const duty=(r,a,b)=>{const A=r.P[a]/255,B=r.P[b]/255;return A&&B?0:A-B};
 const tg=d=>{const m=Math.abs(d);return m<CFG.dz?0:Math.sign(d)*CFG.vmax*(m-CFG.dz)/(1-CFG.dz)};
-function phys(r){const uL=tg(duty(r,11,10)),uR=CFG.gR*tg(duty(r,6,5)),k=Math.min(1,DT*30);
+function phys(r){const uL=(r.gL||1)*tg(duty(r,11,10)),uR=(r.gR||1)*tg(duty(r,6,5)),k=Math.min(1,DT*30);
  r.vL+=(uL-r.vL)*k;r.vR+=(uR-r.vR)*k;r.u=(uL+uR)/2;
  const v=(r.vL+r.vR)/2;r.x+=Math.cos(r.th)*v*DT;r.y+=Math.sin(r.th)*v*DT;r.th+=(r.vL-r.vR)/CFG.W*DT}
+
+/* Efeitos visuais: partículas, ondas de choque e textos de impacto */
+let FX=[],RG=[],PW=[],lastD=0,flash=0;
+const HT=['BAM!','POW!','CRASH!','BOOM!','TOC!'];
+function burst(x,y){for(let i=0;i<16;i++){const a=Math.random()*6.28,v=20+Math.random()*50;FX.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5,m:.5,s:.5+Math.random()*.6,c:Math.random()<.5?'255,220,90':'255,255,255',g:1})}
+ RG.push({x,y,l:.35,m:.35});if(!PW.length)PW.push({x,y:y-4,l:.7,m:.7,t:HT[Math.random()*HT.length|0]});if(FX.length>350)FX.splice(0,60)}
+function dust(r){if(Math.random()<.5)return;for(const sd of[-7,7]){const[x,y]=pt(r,-5,sd);FX.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,l:.45,m:.45,s:.9,c:'190,200,240',g:0})}}
 function coll(a,b){const[ax,ay]=cen(a),[bx,by]=cen(b),dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),o=2*CFG.rad-d;if(o<=0||!d)return;
- const nx=dx/d,ny=dy/d,ca=Math.cos(a.th)*nx+Math.sin(a.th)*ny,cb=-(Math.cos(b.th)*nx+Math.sin(b.th)*ny);
+ if(!spark||performance.now()-spark.t>220){if(performance.now()-lh>1200)snd('hit');lh=performance.now();burst((ax+bx)/2,(ay+by)/2);spark={x:(ax+bx)/2,y:(ay+by)/2,t:performance.now(),s:Math.random()*6}};const nx=dx/d,ny=dy/d,ca=Math.cos(a.th)*nx+Math.sin(a.th)*ny,cb=-(Math.cos(b.th)*nx+Math.sin(b.th)*ny);
  const ra=cb>.8&&b.u>5?CFG.ramp:0,rb=ca>.8&&a.u>5?CFG.ramp:0;
  const sa=(.12+Math.max(0,a.u*ca)/CFG.vmax)*(1-ra),sb=(.12+Math.max(0,b.u*cb)/CFG.vmax)*(1-rb),t=sa+sb;
  a.x-=nx*o*sb/t;a.y-=ny*o*sb/t;b.x+=nx*o*sa/t;b.y+=ny*o*sa/t}
-function sim(){T+=DT;const b=(T>.35&&T<.6)?1:0;
+function sim(){T+=DT;if((recN++&3)==0)rec.push(AC.map(r=>[r.x,r.y,r.th,r.u,r.out?1:0]));const b=(T>.35&&T<.6)?1:0;
  for(const r of AC){r.btn=b;
   if(r.gen){try{let n=0;while(r.t<=T*1e6&&n++<400){const y=r.gen.next();if(y.done){r.gen=null;break}r.t+=Math.max(1,+y.value||0)}}
-   catch(e){r.gen=null;r.log.push('ERRO: '+e.message)}}
+   catch(e){fail(r,ptErr(e,r.ta.value))}}
   phys(r);
   const mv=tg(duty(r,11,10))||tg(duty(r,6,5)),c=cen(r);
   if(mode=='partida'&&T<3.35&&mv)return fim(-1,'Robô '+r.nome+' se moveu antes dos 3 s: penalidade e novo round.',true,r.i);
@@ -292,18 +551,50 @@ function sim(){T+=DT;const b=(T>.35&&T<.6)?1:0;
  coll(R[0],R[1]);
  const o=R.map(fora);R.forEach((r,i)=>r.out=o[i]);
  if(pend&&T>=pend.t){const a=pend.a;pend=null;return fim(...a)}
- if(!pend&&(o[0]||o[1])){const w=o[0]&&o[1]?-1:o[0]?1:0;o.forEach((x,i)=>{if(x){R[i].gen=null;R[i].P.fill(0)}});return pend={t:T+1,a:[w,w<0?'Os dois saíram: round empatado.':'Yuko para o Robô '+R[w].nome+'.',false,-1]};return fim(w,w<0?'Os dois saíram: round empatado.':'Yuko para o Robô '+R[w].nome+'.',false,-1)}
+ if(!pend&&(o[0]||o[1])){snd('fall');const w=o[0]&&o[1]?-1:o[0]?1:0;o.forEach((x,i)=>{if(x){R[i].gen=null;R[i].P.fill(0)}});return pend={t:T+1,a:[w,w<0?'Os dois saíram: round empatado.':'Yuko para o Robô '+R[w].nome+'.',false,-1]};return fim(w,w<0?'Os dois saíram: round empatado.':'Yuko para o Robô '+R[w].nome+'.',false,-1)}
  if(!pend&&T>=60)fim(-1,'Fim dos 60 s: round empatado.',false,-1)}
 const fora=r=>[[-6,-7.5],[-6,7.5],[16,-7.5],[16,7.5]].some(([f,s])=>Math.hypot(...pt(r,f,s))>ROUT);
-function fim(w,txt,rep,pn){if(mode=='treino'){ph='match';msg=txt;return}ph='fim';msg=txt;
+
+/* Sons (opcionais, gerados no navegador) */
+let AX=null,cdN=9,lh=0;
+function snd(k,dl=0){if(!SON||!AX)return;try{const t0=AX.currentTime+dl;
+ const nz=(t,d,v,fc)=>{const n=AX.sampleRate*d|0,bf=AX.createBuffer(1,n,AX.sampleRate),a=bf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const o=AX.createBufferSource(),g=AX.createGain(),f=AX.createBiquadFilter();f.type='lowpass';f.frequency.value=fc;o.buffer=bf;g.gain.setValueAtTime(v,t0+t);g.gain.exponentialRampToValueAtTime(.0008,t0+t+d);o.connect(f);f.connect(g);g.connect(AX.destination);o.start(t0+t)};
+ const tone=(f,t,d,ty='sine',v=.15,f2)=>{const o=AX.createOscillator(),g=AX.createGain();o.type=ty;o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+d);
+  g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(v,t0+t+.01);g.gain.exponentialRampToValueAtTime(.0008,t0+t+d);o.connect(g);g.connect(AX.destination);o.start(t0+t);o.stop(t0+t+d+.02)};
+ if(k=='hit'){tone(170,0,.16,'sine',.3,60);tone(90,0,.12,'triangle',.18,45);nz(0,.06,.12,900)}
+ else if(k=='beep')tone(660,0,.18,'sine',.16);
+ else if(k=='go')tone(990,0,.4,'sine',.18);
+ else if(k=='fall')tone(500,0,.5,'triangle',.14,90);
+ else if(k=='pen')tone(180,0,.35,'sawtooth',.1);
+ else if(k=='yuko')[523,659,784].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.16));
+ else if(k=='draw'){tone(392,0,.3,'sine',.14);tone(392,.3,.4,'sine',.14)}
+ else if(k=='win')[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.14,.34,'triangle',.18))}catch(e){}}
+
+/* Música de fundo (original, sintetizada): ritmo de luta, em lá menor */
+let MUS=false,mNext=0,mStep=0;
+function musStep(t,i){const A=AX,mg=(A.__mg||(A.__mg=(()=>{const g=A.createGain();g.gain.value=.5;g.connect(A.destination);return g})()));
+ const o=(f,d,ty,v,fc)=>{const os=A.createOscillator(),g=A.createGain(),fl=A.createBiquadFilter();os.type=ty;os.frequency.value=f;fl.type='lowpass';fl.frequency.value=fc||2000;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);os.connect(fl);fl.connect(g);g.connect(mg);os.start(t);os.stop(t+d+.02)};
+ const nz=(d,v,fc,hp)=>{const n=A.sampleRate*d|0,bf=A.createBuffer(1,n,A.sampleRate),a=bf.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1;const sr=A.createBufferSource(),g=A.createGain(),fl=A.createBiquadFilter();fl.type=hp?'highpass':'lowpass';fl.frequency.value=fc;sr.buffer=bf;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);sr.connect(fl);fl.connect(g);g.connect(mg);sr.start(t)};
+ const hz=(n,b)=>b*Math.pow(2,n/12),B=[0,0,0,0,0,0,3,5,0,0,0,0,7,7,5,3][i],L=[12,15,12,10,12,15,17,15];
+ o(hz(B,55),.2,'sawtooth',.16,500);
+ if(i%2==0){o(120,.14,'sine',.35,300);o(55,.14,'sine',.3,200)}
+ if(i%4==2)nz(.14,.12,1800,1);
+ nz(.04,.025,7000,1);
+ if(i==0||i==8)[0,3,7].forEach(n=>o(hz(n,220),.5,'sawtooth',.045,1400));
+ if(i>=8)o(hz(L[i-8],220),.17,'square',.04,2500)}
+function musTick(){if(!MUS||!AX||ph!='run'||paused){mNext=0;return}const now=AX.currentTime;if(!mNext||mNext<now){mNext=now+.05;mStep=0}
+ while(mNext<now+.3){musStep(mNext,mStep%16);mStep++;mNext+=60/136/2}}
+setInterval(musTick,80);
+function fim(w,txt,rep,pn){if(mode=='treino'){ph='match';msg=txt;banner('Treino encerrado',2500);snd('fall');return}ph='fim';flash=1;snd(pn>=0?'pen':w>=0?'yuko':'draw');msg=txt;banner(w>=0?'Yuko! Robô '+R[w].nome:pn>=0?'Penalidade: Robô '+R[pn].nome:'Round empatado',2400);
  if(pn>=0&&++pen[pn]%2==0){yk[1-pn]++;msg+=' Segunda penalidade: Yuko para o Robô '+R[1-pn].nome+'.'}
  if(w>=0)yk[w]++;if(!rep)rd++;
  if(yk[0]>=2||yk[1]>=2||rd>3){ph='match';R.forEach(r=>r.ta.readOnly=false);
   msg+=yk[0]==yk[1]?' Partida empatada: decisão dos juízes (item 2.10).':' Vencedor da partida: Robô '+R[yk[0]>yk[1]?0:1].nome+'.';vit()}else tint=5}
-function novo(){pend=null;T=0;ph='run';paused=false;AC=mode=='treino'?[R[0]]:R;AC.forEach(r=>{pre(r);r.ta.readOnly=mode!='treino'});if(mode=='treino')R[1].x=1e4}
+function novo(){pend=null;T=0;ph='run';paused=false;rec=[];recN=0;cdN=9;FX=[];RG=[];PW=[];resetRp();banner(mode=='treino'?'Treino':'Round '+Math.min(rd,3),1600);AC=mode=='treino'?[R[0]]:R;AC.forEach(r=>{pre(r);r.trail=[];r.ta.readOnly=mode!='treino'});if(mode=='treino')R[1].x=1e4}
 
 let vc=1;
-function vit(){vc=0;const a=yk[0],b=yk[1],e=a==b,w=a>b?0:1,c=e?'#e8a33d':R[w].cor;
+function vit(){vc=0;snd(yk[0]==yk[1]?'draw':'win',.7);const a=yk[0],b=yk[1],e=a==b,w=a>b?0:1,c=e?'#e8a33d':R[w].cor;
  $('#vtt').textContent=e?'🤝':'🏆';
  $('#vth').textContent=e?'Empate!':'Robô '+R[w].nome+' venceu!';$('#vth').style.color=c;
  $('#vtp').textContent='Placar final (Yuko): Robô A '+a+' × '+b+' Robô B'+(e?' — decisão dos juízes (item 2.10).':'');
@@ -312,23 +603,98 @@ function vit(){vc=0;const a=yk[0],b=yk[1],e=a==b,w=a>b?0:1,c=e?'#e8a33d':R[w].co
  [...document.querySelectorAll('.cf')].forEach(x=>x.remove());
  for(let i=0;i<46;i++){const d=document.createElement('i');d.className='cf';d.style.cssText='left:'+Math.random()*100+'%;background:'+(e?cols[1+i%2]:cols[i%cols.length])+';animation-duration:'+(2.2+Math.random()*2.5)+'s;animation-delay:'+(-Math.random()*4)+'s';$('#vt').append(d)}}
 $('#vtx').onclick=()=>{vc=1};
-function draw(){const c=$('#cv').getContext('2d'),h=320;c.setTransform(640/168,0,0,640/168,h,h);
- c.fillStyle=getComputedStyle(document.body).getPropertyValue('--fl');c.fillRect(-90,-90,180,180);
- c.fillStyle='#f2f2f2';c.beginPath();c.arc(0,0,ROUT,0,7);c.fill();
- c.fillStyle='#111';c.beginPath();c.arc(0,0,RIN,0,7);c.fill();
- c.fillStyle='#8a3b1c';c.fillRect(-11,-10,2,20);c.fillRect(9,-10,2,20);
- for(const r of AC){c.save();c.translate(r.x,r.y);c.rotate(r.th);c.globalAlpha=r.out?.45:1;
-  c.fillStyle='#262626';c.fillRect(-3.3,-9,6.6,3.5);c.fillRect(-3.3,5.5,6.6,3.5);
-  c.fillStyle=r.cor;c.strokeStyle='#000';c.lineWidth=.4;c.fillRect(-6,-7.5,18,15);c.strokeRect(-6,-7.5,18,15);
-  c.fillStyle='#d8b88a';c.beginPath();c.moveTo(12,-7.5);c.lineTo(16,-6.5);c.lineTo(16,6.5);c.lineTo(12,7.5);c.closePath();c.fill();c.stroke();
-  c.fillStyle='#cfd4d8';for(const y of[-3,3]){c.beginPath();c.arc(10.5,y,1.6,0,7);c.fill();c.stroke()}
-  c.strokeStyle='#e33';SN.forEach(([f,s])=>{c.fillStyle=wh(pt(r,f,s))?'#fff':'#000';c.beginPath();c.arc(f,s,1.1,0,7);c.fill();c.stroke()});
-  c.restore();const[cx,cy]=cen(r);c.fillStyle='#000';c.font='bold 7px sans-serif';c.textAlign='center';c.fillText(r.nome,cx,cy+2.5)}}
-function frame(){if(ph=='fim'&&(tint-=1/60)<=0)novo();if(ph=='run'&&!paused){const n=Math.round(1/60*($('#sl').checked?.25:1)/DT);for(let i=0;i<n&&ph=='run';i++)sim()}
+let ban={t:'',u:0},rec=[],recN=0,rp=null,spark=null;
+function banner(t,ms=1800){ban={t,u:performance.now()+ms}}
+function resetRp(){rp=null;const b=$('#rep');if(b)b.textContent='Repetir round'}
+function stopRp(){if(!rp)return;AC.forEach((r,j)=>{const a=rp.saved[j];r.x=a[0];r.y=a[1];r.th=a[2];r.u=a[3];r.out=a[4]});ph=rp.prev;if(ph=='fim')tint=Math.max(tint,3);resetRp()}
+const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]};
+const rgb=(h,a)=>{const[r,g,b]=hx(h);return'rgba('+r+','+g+','+b+','+a+')'};
+const shade=(h,k)=>{const f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));const[r,g,b]=hx(h);return'rgb('+f(r)+','+f(g)+','+f(b)+')'};
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function bot(c,r){const col=r.cor;
+ c.save();c.translate(r.x+1,r.y+1.4);c.rotate(r.th);c.fillStyle='rgba(0,0,0,.3)';rr(c,-8,-9.5,26,19,3);c.fill();c.restore();
+ c.save();c.translate(r.x,r.y);c.rotate(r.th);
+ const det=ping(r)>0;
+ c.save();c.translate(11,0);c.fillStyle=rgb(col,det?.3:.09);c.beginPath();c.moveTo(0,0);c.arc(0,0,50,-.2,.2);c.closePath();c.fill();
+ if(det){c.strokeStyle=rgb(col,.8);c.lineWidth=.3;c.stroke()}c.restore();
+ const ag=c.createRadialGradient(3,0,2,3,0,19);ag.addColorStop(0,rgb(col,.33));ag.addColorStop(1,rgb(col,0));c.fillStyle=ag;c.beginPath();c.arc(3,0,19,0,7);c.fill();
+ if(r.u>15){const FL=Math.min(9,r.u/7);const fg=c.createLinearGradient(-6,0,-6-FL,0);fg.addColorStop(0,'rgba(255,200,80,.9)');fg.addColorStop(1,'rgba(255,80,40,0)');c.fillStyle=fg;for(const yy of[-4,4]){c.beginPath();c.moveTo(-6,yy-1.6);c.lineTo(-6-FL*(.8+.2*Math.random()),yy);c.lineTo(-6,yy+1.6);c.fill()}}
+ c.globalAlpha=r.out?.5:1;
+ for(const y of[-9,5.5]){c.fillStyle='#1d1d1d';rr(c,-4.2,y,8.4,3.5,1);c.fill();c.fillStyle='#4a4a4a';for(let x=-3.4;x<4;x+=1.6)c.fillRect(x,y+.4,.7,2.7)}
+ const lg=c.createLinearGradient(0,-7.5,0,7.5);lg.addColorStop(0,shade(col,.28));lg.addColorStop(.5,col);lg.addColorStop(1,shade(col,-.3));
+ c.fillStyle=lg;c.strokeStyle='#10151a';c.lineWidth=.4;rr(c,-6,-7.5,18,15,1.6);c.fill();c.stroke();
+ c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=.2;for(const y of[-5.2,-2.6,2.6,5.2]){c.beginPath();c.moveTo(-5.6,y);c.lineTo(11.6,y);c.stroke()}
+ c.fillStyle='#0f6e7a';c.strokeStyle='#073c43';c.lineWidth=.25;rr(c,-5,-3.3,5.8,6.6,.6);c.fill();c.stroke();
+ c.fillStyle='#111';c.fillRect(-3.4,-1.2,2.6,2.4);c.fillStyle='#b9bfc4';c.fillRect(-5.3,-2.7,1.6,2.2);
+ c.fillStyle='#a02323';rr(c,1.3,-2.4,2.2,4.8,.4);c.fill();
+ c.fillStyle='#0b4f5a';rr(c,9,-5.4,2.6,10.8,.5);c.fill();
+ for(const y of[-3,3]){c.fillStyle='#c9d0d4';c.strokeStyle='#101010';c.lineWidth=.3;c.beginPath();c.arc(10.4,y,1.75,0,7);c.fill();c.stroke();c.fillStyle='#2a2f33';c.beginPath();c.arc(10.4,y,.95,0,7);c.fill()}
+ const lg2=c.createLinearGradient(12,0,16.5,0);lg2.addColorStop(0,'#eceef0');lg2.addColorStop(1,'#98a0a7');
+ c.fillStyle=lg2;c.strokeStyle='#10151a';c.lineWidth=.4;c.beginPath();c.moveTo(12,-7.5);c.lineTo(16.5,-6);c.lineTo(16.5,6);c.lineTo(12,7.5);c.closePath();c.fill();c.stroke();
+ c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.2;for(const y of[-4.5,-1.5,1.5,4.5]){c.beginPath();c.moveTo(12.1,y*1.05);c.lineTo(16.4,y*.8);c.stroke()}
+ c.save();c.translate(6.2,0);c.rotate(-r.th);c.fillStyle='#fff';c.strokeStyle='#10151a';c.lineWidth=.3;c.beginPath();c.arc(0,0,2.5,0,7);c.fill();c.stroke();c.fillStyle='#10151a';c.font='bold 3.6px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(r.nome,0,.2);c.restore();c.textBaseline='alphabetic';
+ SN.forEach(([f,s])=>{const w=wh(pt(r,f,s));if(w){c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.arc(f,s,2.3,0,7);c.fill()}c.fillStyle=w?'#fff':'#000';c.strokeStyle='#e33';c.lineWidth=.35;c.beginPath();c.arc(f,s,1.1,0,7);c.fill();c.stroke()});
+ if(r.out){c.globalAlpha=1;c.save();c.rotate(-r.th);c.fillStyle='#ff3d5a';c.font="900 6px Orbitron,'Arial Black',sans-serif";c.textAlign='center';c.fillText('OUT!',3,-12);c.restore()}
+ c.restore()}
+function draw(){const c=$('#cv').getContext('2d'),h=480,k=960/168,now=performance.now();
+ const ar=document.documentElement.dataset.theme!='light',dt=Math.min(.05,(now-(lastD||now))/1000);lastD=now;
+ const fl=(getComputedStyle(document.body).getPropertyValue('--fl')||'#b9a27c').trim();
+ c.setTransform(k,0,0,k,h,h);
+ const sh=spark&&now-spark.t<160?(1-(now-spark.t)/160)*1.2:0;if(sh)c.translate((Math.random()-.5)*sh*2,(Math.random()-.5)*sh*2);
+ const g=c.createRadialGradient(0,0,20,0,0,125);g.addColorStop(0,shade(fl,.1));g.addColorStop(1,shade(fl,-.3));c.fillStyle=g;c.fillRect(-100,-100,200,200);
+ if(ar){c.strokeStyle='rgba(110,130,255,.13)';c.lineWidth=.25;c.beginPath();for(let q=-96;q<=96;q+=12){c.moveTo(q,-100);c.lineTo(q,100);c.moveTo(-100,q);c.lineTo(100,q)}c.stroke()}
+ c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(1.6,2.8,ROUT+1.6,0,7);c.fill();
+ c.fillStyle='#f4f4f1';c.beginPath();c.arc(0,0,ROUT,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.5;c.stroke();
+ if(ar){c.save();c.shadowColor='rgba(24,224,180,.95)';c.shadowBlur=16+6*Math.sin(now/400);c.strokeStyle='#18e0b4';c.lineWidth=.7;c.beginPath();c.arc(0,0,ROUT+.6,0,7);c.stroke();c.restore()}
+ const dg=c.createRadialGradient(0,0,6,0,0,RIN);dg.addColorStop(0,'#1d1d1d');dg.addColorStop(1,'#090909');c.fillStyle=dg;c.beginPath();c.arc(0,0,RIN,0,7);c.fill();
+ c.fillStyle='#b8602e';c.fillRect(-11,-10,2,20);c.fillRect(9,-10,2,20);c.fillStyle='#e0925f';c.fillRect(-10.6,-10,.5,20);c.fillRect(9.4,-10,.5,20);
+ c.strokeStyle='#4a4a4a';c.lineWidth=.35;c.beginPath();c.moveTo(-2.5,0);c.lineTo(2.5,0);c.moveTo(0,-2.5);c.lineTo(0,2.5);c.stroke();c.beginPath();c.arc(0,0,1.3,0,7);c.stroke();
+ for(const r of AC){const t=r.trail;if(t&&t.length>1){c.lineCap='round';c.lineWidth=1.8;for(let j=1;j<t.length;j++){c.strokeStyle=rgb(r.cor,.28*j/t.length);c.beginPath();c.moveTo(t[j-1][0],t[j-1][1]);c.lineTo(t[j][0],t[j][1]);c.stroke()}}}
+ for(const r of AC)bot(c,r);
+ FX=FX.filter(q=>(q.l-=dt)>0);RG=RG.filter(q=>(q.l-=dt)>0);PW=PW.filter(q=>(q.l-=dt)>0);
+ c.save();c.globalCompositeOperation='lighter';for(const q of FX){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.93;q.vy*=.93;c.fillStyle='rgba('+q.c+','+(q.l/q.m*(q.g?.95:.4))+')';c.beginPath();c.arc(q.x,q.y,q.s*(q.g?1:1+(1-q.l/q.m)),0,7);c.fill()}c.restore();
+ for(const q of RG){const a=q.l/q.m;c.strokeStyle='rgba(255,255,255,'+a*.8+')';c.lineWidth=.8;c.beginPath();c.arc(q.x,q.y,3+(1-a)*16,0,7);c.stroke()}
+ c.textAlign='center';c.textBaseline='middle';for(const q of PW){const a=q.l/q.m,pp=Math.min(1,(1-a)*6);c.save();c.translate(q.x,q.y-(1-a)*8);c.scale(.6+.6*pp,.6+.6*pp);c.globalAlpha=Math.min(1,a*2);c.font="900 8px Orbitron,'Arial Black',Impact,sans-serif";c.lineWidth=1.4;c.strokeStyle='#1a0a2e';c.fillStyle='#ffe14d';c.strokeText(q.t,0,0);c.fillText(q.t,0,0);c.restore()}
+ if(spark&&now-spark.t<280){const a=(now-spark.t)/280;c.strokeStyle='rgba(255,215,70,'+(1-a)+')';c.lineWidth=.6;c.lineCap='round';for(let j=0;j<10;j++){const an=j*.63+spark.s,r1=2+a*3,r2=r1+2.2*(1-a)+.6;c.beginPath();c.moveTo(spark.x+Math.cos(an)*r1,spark.y+Math.sin(an)*r1);c.lineTo(spark.x+Math.cos(an)*r2,spark.y+Math.sin(an)*r2);c.stroke()}}
+ if(ar){const vg=c.createRadialGradient(0,0,60,0,0,112);vg.addColorStop(0,'rgba(0,0,10,0)');vg.addColorStop(1,'rgba(0,0,10,.55)');c.fillStyle=vg;c.fillRect(-100,-100,200,200)}
+ if(flash>0){c.fillStyle='rgba(255,255,255,'+flash*.4+')';c.fillRect(-100,-100,200,200);flash=Math.max(0,flash-.05)}
+ c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ if(ph=='run'&&T<4.2){const n=3.6-T,tx=n>0?String(Math.ceil(n)):'LUTEM!',f=n>0?n%1:Math.min(1,-n*2),sc=n>0?1+.5*f:1+.25*(1-f);c.save();c.translate(0,-36);c.scale(sc,sc);c.font="900 24px Orbitron,'Arial Black',Impact,sans-serif";c.lineWidth=1.6;c.strokeStyle='rgba(0,0,0,.85)';c.fillStyle=n>0?'#fff':'#18e0b4';c.shadowColor=n>0?'#7aa8ff':'#18e0b4';c.shadowBlur=18;c.strokeText(tx,0,0);c.fillText(tx,0,0);c.restore()}
+ let bt=ban.t;if(ph=='replay')bt='REPETIÇÃO';
+ if(bt&&(ph=='replay'||now<ban.u)){c.font="900 6.5px Orbitron,'Arial Black',sans-serif";const w=c.measureText(bt).width+12;c.fillStyle='rgba(8,12,40,.88)';rr(c,-w/2,-62,w,12,6);c.fill();c.strokeStyle='rgba(24,224,180,.9)';c.lineWidth=.4;c.stroke();c.fillStyle='#fff';c.fillText(bt,0,-55.8)}
+ c.textBaseline='alphabetic'}
+
+function dgAct(r){const L=duty(r,11,10),D=duty(r,6,5),a=.08;
+ if(Math.abs(L)<a&&Math.abs(D)<a)return 'Parado';
+ if(L>a&&D>a)return Math.min(r.P[11],r.P[6])>=200?'Ataque / avanço forte':'Avançando';
+ if(L<-a&&D<-a)return 'Ré';
+ if(L>a&&D<-a)return 'Giro no lugar à direita';
+ if(L<-a&&D>a)return 'Giro no lugar à esquerda';
+ return L>D?'Curva à direita':'Curva à esquerda'}
+function dgRender(){const el=$('#dg');if(el.hidden)return;const nm=['Traseiro','Frente dir.','Frente esq.'],ix=[0,1,2];
+ const bar=(lab,v)=>{const w=Math.abs(v)/255*50;return `<div class="mb"><span>${lab}</span><div class="bt"><i style="left:${v>=0?50:50-w}%;width:${w}%;${v<0?'background:#d9822b':''}"></i></div><b>${v}</b></div>`};
+ el.innerHTML='<h2>Diagnóstico em tempo real</h2>'+AC.map(r=>{
+  const ir=ix.map(i=>sens(r,i)),us=ping(r),cm=us?Math.round(us/58.2):0,pl=Math.round(r.P[11]-r.P[10]),pr=Math.round(r.P[6]-r.P[5]);
+  return `<div class="dgr"><b style="color:${r.cor}">Robô ${r.nome}</b><span>${ix.map(i=>{const th=r.cal[i]||460,w=ir[i]<=th;return `<span class="chip ${w?'w':'k'}" title="${w?'branco (≤ limite '+th+')':'preto (> limite '+th+')'}">${nm[i]}: <b>${ir[i]}</b> ${w?'branco':'preto'}</span>`}).join('')}</span><span>HC-SR04: <b>${cm?cm+' cm':'sem eco'}</b></span>${bar('Motor E',pl)}${bar('Motor D',pr)}<span>${dgAct(r)}</span></div>`}).join('')
+  +'<p style="font-size:12px;color:var(--mut);margin:4px 0 0">Os valores são as leituras que o código recebe agora. Chip claro: o sensor vê branco segundo o limite LIMITE_BRANCO_PRETO_* do código. Barra à direita do centro: motor para frente; à esquerda, em ré.</p>'}
+function lnRender(){R.forEach(r=>{const n=(r.ta.value.match(/\n/g)||[]).length+1,bad=new Set((r.err||[]).map(e=>e[0])),k=n+'|'+[...bad].join(',');
+ if(r.lk!==k){r.lk=k;let h='';for(let i=1;i<=n;i++)h+=`<i${bad.has(i)?' class="e"':''}>${i}</i>`;r.ln.innerHTML=h}r.ln.scrollTop=r.ta.scrollTop})}
+function erRender(){const m=[];R.forEach(r=>(AC.includes(r)?r.err||[]:[]).forEach(([l,t])=>m.push(`<b>Robô ${r.nome}${l?', linha '+l:''}:</b> ${t}`)));const e=$('#er');e.classList.toggle('on',m.length>0);e.innerHTML=m.length?'<b>Há erros no código e o robô não vai se mover:</b><br>'+m.join('<br>'):''}
+function upd(){
+ $('#ta').hidden=false;$('#tb').hidden=mode=='treino';$('#ta .dots').hidden=mode=='treino';
+ [0,1].forEach(i=>[...$((i?'#tb':'#ta')+' .dots').children].forEach((d,j)=>d.classList.toggle('on',j<yk[i])));
+ $('#rdn').textContent=mode=='treino'?'Treino':'Round '+Math.min(rd,3)+'/3';
+ $('#sc').textContent=(mode=='treino'?'':`Penalidades: Robô A ${pen[0]} · Robô B ${pen[1]}`)+(REAL?(mode=='treino'?'':' · ')+'Modo realista ligado':'')+(COMP?' · Modo competição':'');
+ $('#st').textContent=ph=='replay'?'Repetição do último round.':ph=='run'?(mode=='treino'?'Treino em andamento.':'Round em andamento.'):ph=='fim'?msg+' Próximo round em instantes.':ph=='match'?msg:'Pronto para iniciar.'}
+function frame(){
+ if(ph=='replay'&&rp){rp.i+=7.5*(+$('#sp').value);const q=rec[Math.min(rec.length-1,rp.i|0)];AC.forEach((r,j)=>{const a=q[j];r.x=a[0];r.y=a[1];r.th=a[2];r.u=a[3];r.out=!!a[4]});if(rp.i>=rec.length-1)stopRp()}
+ else{if(ph=='fim'&&(tint-=1/60)<=0)novo();
+  if(ph=='run'&&!paused){const n=Math.max(1,Math.round(1/60*(+$('#sp').value)/DT));for(let i=0;i<n&&ph=='run';i++)sim();AC.forEach(r=>{(r.trail=r.trail||[]).push([r.x,r.y]);if(r.trail.length>45)r.trail.shift()})}}
+ if(ph=='run'&&!paused&&T<4.2){const n=Math.ceil(3.6-T);if(n!=cdN){cdN=n;snd(n>0?'beep':'go')}}
  draw();$('#vt').hidden=!(ph=='match'&&mode=='partida'&&!vc);
- if(fr++%6==0){R.forEach(r=>{r.mon.textContent=r.log.slice(-25).join('\n');r.mon.scrollTop=r.mon.scrollHeight});
-  $('#sc').textContent=mode=='treino'?'Modo treino: Robô A':`Yuko: Robô A ${yk[0]} × ${yk[1]} Robô B · Round ${Math.min(rd,3)}/3 · Penalidades ${pen[0]} e ${pen[1]}`;
-  $('#st').textContent=ph=='run'?(mode=='treino'?`Treino: ${T.toFixed(1)} s`:`Round ${rd}: ${T.toFixed(1)} s de 60 s`):ph=='fim'?msg+' Próximo round em instantes (intervalo abreviado).':ph=='match'?msg:'Pronto para iniciar.'}
+ const tl=ph=='run'||ph=='replay'?Math.max(0,60-(ph=='run'?T:(rp?rp.i*.008:0))):(ph=='idle'?60:0);
+ $('#tmr').textContent=(ph=='idle'?60:tl).toFixed(1);$('#tmr').classList.toggle('hot',ph=='run'&&tl<10);if(ph=='run'&&!paused)AC.forEach(r=>{if(Math.abs(r.u)>25)dust(r)});$('#tbar').style.width=(ph=='idle'?100:tl/.6)+'%';
+ if(fr++%6==0){dgRender();erRender();lnRender();R.forEach(r=>{r.mon.textContent=r.log.slice(-25).join('\n');r.mon.scrollTop=r.mon.scrollHeight});upd()}
  requestAnimationFrame(frame)}
 $('#go').onclick=()=>{vc=1;yk=[0,0];pen=[0,0];rd=1;novo()};
 $('#pz').onclick=()=>{paused=!paused;$('#pz').textContent=paused?'Continuar':'Pausar'};
@@ -341,9 +707,9 @@ document.querySelectorAll('input[name=md]').forEach(e=>e.onchange=chk);
  if(!/\.ino$/i.test(f.name)){$('#ovm').textContent='Selecione um arquivo com extensão .ino.';e.target.value='';ld[i]=0;chk();return}
  f.text().then(t=>{R[i].ta.value=t;ld[i]=1;$('#ovm').textContent='';chk()})});
 $('#ex').onclick=()=>{R.forEach(r=>r.ta.value=r.def);ld=[1,1];chk();$('#ovm').textContent='Código de exemplo carregado.'};
-$('#ok').onclick=()=>{mode=md();AC=mode=='treino'?[R[0]]:R;R[1].card.hidden=mode=='treino';$('#ov').hidden=true;
+$('#ok').onclick=()=>{mode=md();COMP=$('#cp').checked;document.body.classList.toggle('comp',COMP);REAL=$('#rl').checked;CFG.dz=REAL?.22:.18;hwRoll();AC=mode=='treino'?[R[0]]:R;tab=0;showTab();resetRp();$('#ov').hidden=true;
  $('#go').textContent=mode=='treino'?'Iniciar treino':'Iniciar partida';yk=[0,0];pen=[0,0];rd=1;ph='idle';R.forEach(r=>{pre(r);r.ta.readOnly=false});if(mode=='treino')R[1].x=1e4};
-$('#mn').onclick=()=>{ph='idle';$('#ov').hidden=false};
+$('#mn').onclick=()=>{resetRp();ph='idle';$('#ov').hidden=false};
 const cvEl=$('#cv');
 $('#rz').onpointerdown=e=>{e.preventDefault();const w0=cvEl.getBoundingClientRect().width,x0=e.clientX,y0=e.clientY,el=e.target;el.setPointerCapture(e.pointerId);
  el.onpointermove=m=>{cvEl.style.width=Math.max(240,Math.min(w0+Math.max(m.clientX-x0,m.clientY-y0),innerWidth-24))+'px'};
@@ -351,7 +717,34 @@ $('#rz').onpointerdown=e=>{e.preventDefault();const w0=cvEl.getBoundingClientRec
 $('#rz').ondblclick=()=>{cvEl.style.width=''};
 $('#mx').onclick=()=>{cvEl.style.width='';const m=document.body.classList.toggle('mx');$('#mx').textContent=m?'Restaurar':'Maximizar dojô'};
 $('#zr').onclick=()=>{yk=[0,0];pen=[0,0];rd=1;ph='idle';R.forEach(r=>{pre(r);r.ta.readOnly=false});if(mode=='treino')R[1].x=1e4};
-R.forEach(pre);frame();
+$('#rep').onclick=()=>{if(rp){stopRp();return}if((ph!='fim'&&ph!='match')||rec.length<2)return;rp={i:0,prev:ph,saved:AC.map(r=>[r.x,r.y,r.th,r.u,r.out])};ph='replay';$('#rep').textContent='Parar repetição'};
+$('#th').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='light'?'dark':'light'};
+const infOpen=()=>{$('#inf').hidden=false;$('#infc').scrollTop=0};
+$('#ib').onclick=infOpen;$('#ib2').onclick=infOpen;$('#infx').onclick=()=>{$('#inf').hidden=true};$('#infp').onclick=()=>window.print();
+$('#inf').onclick=e=>{if(e.target.id=='inf')$('#inf').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){$('#inf').hidden=true;if(!$('#tut').hidden)tutClose()}});
+
+const hwRoll=()=>R.forEach(r=>{const g=()=>1+(Math.random()-.5)*.16,o=()=>Math.round((Math.random()-.5)*70);r.hw=REAL?{gL:g(),gR:g(),off:[o(),o(),o()]}:{gL:1,gR:1,off:[0,0,0]}});
+$('#dgb').onclick=()=>{const d=$('#dg');d.hidden=!d.hidden;$('#dgb').textContent=d.hidden?'Diagnóstico':'Ocultar diagnóstico';dgRender()};
+$('#sn').onclick=()=>{SON=!SON;if(SON){try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();AX.resume&&AX.resume()}catch(e){SON=false}}$('#sn').textContent=SON?'Som: ligado':'Som: desligado';if(SON)snd('beep')};
+$('#mu').onclick=()=>{MUS=!MUS;if(MUS){try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();AX.resume&&AX.resume()}catch(e){MUS=false}}$('#mu').textContent=MUS?'Música: ligada':'Música: desligada'};
+const fsSet=on=>{document.body.classList.toggle('fs',on);$('#fs').textContent=on?'Sair da tela cheia':'Tela cheia';cvEl.style.width=''};
+$('#fs').onclick=()=>{const d=document.documentElement,on=!document.fullscreenElement&&!document.body.classList.contains('fs');
+ if(on){const q=d.requestFullscreen?d.requestFullscreen():Promise.reject();q.then?q.catch(()=>fsSet(true)):0;if(!d.requestFullscreen)fsSet(true)}
+ else{if(document.fullscreenElement)document.exitFullscreen();else fsSet(false)}};
+document.addEventListener('fullscreenchange',()=>fsSet(!!document.fullscreenElement));
+const TS=[['1. Carregue o código das equipes',`<p>Na tela inicial, escolha <b>Partida com dois robôs</b> ou <b>Treino individual</b> e carregue o arquivo <code>.ino</code> de cada equipe. O simulador interpreta o código Arduino do robô: sensores, ponte H e botão de partida.</p><ul><li>Pode editar o código na coluna da direita antes de iniciar.</li><li>Erros de escrita aparecem em vermelho, com o número da linha.</li></ul>`],
+['2. Acompanhe a partida',`<p>Siga o Edital: rounds de 60 s, melhor de 3, o robô só pode se mover 3 s depois do botão, e perde o round quem toca fora da faixa branca.</p><ul><li><b>Velocidade</b> e <b>Pausar</b> ajudam a analisar um lance.</li><li><b>Repetir round</b> mostra de novo o último round.</li><li><b>Maximizar dojô</b> e <b>Tela cheia</b> servem para mostrar em sala.</li></ul>`],
+['3. Ferramentas para entender o robô',`<ul><li><b>Diagnóstico:</b> mostra ao vivo os três sensores IR, a distância do HC-SR04 e o PWM de cada motor.</li><li><b>Modo realista</b> (tela inicial): motores diferentes entre si, sensores com ruído e desvio. Mostra por que a calibração é necessária.</li><li><b>Projeto real:</b> pinos, componentes e ligações para montar o robô de verdade.</li><li><b>Modo competição:</b> esconde o código das equipes durante a partida.</li><li><b>Som:</b> efeitos opcionais.</li></ul>`]];
+let ts=0;
+function tutShow(){const [t,b]=TS[ts];$('#tuts').innerHTML=`<h2 id="tutt">${t}</h2>${b}`;$('#tdt').textContent=TS.map((_,i)=>i==ts?'●':'○').join(' ');$('#tpv').disabled=ts==0;$('#tnx').textContent=ts==TS.length-1?'Começar':'Próximo'}
+function tutOpen(){ts=0;tutShow();$('#tut').hidden=false}
+function tutClose(){$('#tut').hidden=true;try{localStorage.setItem('sumo_tut','1')}catch(e){}}
+$('#tpv').onclick=()=>{if(ts>0){ts--;tutShow()}};$('#tnx').onclick=()=>{if(ts<TS.length-1){ts++;tutShow()}else tutClose()};$('#tsk').onclick=tutClose;
+$('#hb').onclick=tutOpen;$('#hb2').onclick=tutOpen;
+showTab();R.forEach(pre);frame();
+let seen=false;try{seen=!!localStorage.getItem('sumo_tut')}catch(e){}
+if(!seen)tutOpen();
 </script>
 </body>
 </html>
